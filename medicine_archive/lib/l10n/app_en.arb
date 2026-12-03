@@ -326,5 +326,28 @@
   "usePhoneColours": "Use my phone's colours",
   "@usePhoneColours": {
     "description": "Menu switch: take the app's colours from the wallpaper (Android 12+)."
+  },
+  "showDoctor": "Show the doctor",
+  "doctorDate": "Medicines taken · {date}",
+  "turnSideways": "Turn sideways",
+  "turnUpright": "Turn upright",
+  "notTakingAny": "{name} is not taking any medicines.",
+  "@showDoctor": {
+    "description": "Button on a profile: opens a large, read-only list of what the person takes, to show a doctor or pharmacist."
+  },
+  "@doctorDate": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 3, 2026"
+      }
+    }
+  },
+  "@notTakingAny": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

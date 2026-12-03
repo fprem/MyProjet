@@ -98,7 +98,13 @@ void main() {
   testWidgets('a profile has a labelled Show the doctor button', (tester) async {
     await addDay();
     await pumpAnna(tester);
-    expect(find.widgetWithText(FilledButton, 'Show the doctor'), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.text('Show the doctor'),
+        matching: find.byWidgetPredicate((w) => w is FilledButton),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the page shows the name, the date and what is being taken', (tester) async {

@@ -15,6 +15,12 @@ read, and save it under the right profile.
   your own tags, such as "When needed". The list is grouped by tag, and
   holding a medicine lets you drag it to another group to change its tag
   (with Undo).
+- **Show the doctor:** the button under a profile's name opens a read-only
+  page to hand across a desk: the name, today's date and every medicine
+  being taken, in large type, grouped by Morning, Noon, Evening and the
+  other tags. The screen stays on while it is open (FLAG_KEEP_SCREEN_ON
+  through the `medicine_archive/screen` channel), and the rotate button
+  turns it sideways. Nothing leaves the phone.
 - **Sections:** in the Taking tab each group (Morning, Noon, Evening, your
   own tags, No tag) starts with a header row showing its icon, name and
   count. Tapping it folds the group away or opens it again, and the app

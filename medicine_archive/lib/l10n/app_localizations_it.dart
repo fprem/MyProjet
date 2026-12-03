@@ -516,4 +516,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get usePhoneColours => 'Usa i colori del telefono';
+
+  @override
+  String get showDoctor => 'Mostra al medico';
+
+  @override
+  String doctorDate(String date) {
+    return 'Farmaci in uso · $date';
+  }
+
+  @override
+  String get turnSideways => 'Ruota in orizzontale';
+
+  @override
+  String get turnUpright => 'Ruota in verticale';
+
+  @override
+  String notTakingAny(String name) {
+    return '$name non prende nessun farmaco.';
+  }
 }
