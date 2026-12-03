@@ -14,10 +14,7 @@ import 'fakes.dart';
 /// colours the same way the app does on a phone.
 PhoneColours wallpaper(Color seed) {
   final palette = CorePalette.of(seed.toARGB32());
-  return (
-    light: palette.toColorScheme(),
-    dark: palette.toColorScheme(brightness: Brightness.dark),
-  );
+  return (light: palette.toColorScheme(), dark: palette.toColorScheme(brightness: Brightness.dark));
 }
 
 const brandLight = Color(0xFF0E5F5B);
