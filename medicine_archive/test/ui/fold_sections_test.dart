@@ -1,5 +1,3 @@
-import 'dart:ui' show SemanticsFlag;
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -140,11 +138,18 @@ void main() {
     );
     await toggle(tester, MedicineTags.morning);
     expect(
-      tester
-          .getSemantics(header(MedicineTags.morning))
-          .getSemanticsData()
-          .hasFlag(SemanticsFlag.isExpanded),
-      isFalse,
+      tester.getSemantics(header(MedicineTags.morning)),
+      matchesSemantics(
+        label: 'Morning, 2',
+        isButton: true,
+        isHeader: true,
+        hasExpandedState: true,
+        isExpanded: false,
+        hasTapAction: true,
+        isFocusable: true,
+        hasEnabledState: true,
+        isEnabled: true,
+      ),
     );
     handle.dispose();
   });

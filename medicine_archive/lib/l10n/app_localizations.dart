@@ -299,7 +299,7 @@ abstract class AppLocalizations {
   /// No description provided for @dragHint.
   ///
   /// In en, this message translates to:
-  /// **'Hold a medicine and drag it to another group to change its tag.'**
+  /// **'Tap a group to fold it. Hold a medicine and drag it to another group to change its tag.'**
   String get dragHint;
 
   /// No description provided for @deleteProfileQuestion.

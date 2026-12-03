@@ -15,6 +15,13 @@ read, and save it under the right profile.
   your own tags, such as "When needed". The list is grouped by tag, and
   holding a medicine lets you drag it to another group to change its tag
   (with Undo).
+- **Sections:** in the Taking tab each group (Morning, Noon, Evening, your
+  own tags, No tag) starts with a header row showing its icon, name and
+  count. Tapping it folds the group away or opens it again, and the app
+  remembers this per profile on this phone (not in backups). Each time of
+  day has its own colour (amber, yellow, indigo) on the icon and on the line
+  its medicines hang from. A medicine can still be dropped on a folded
+  header.
 - **The list:** each medicine shows its name at full size and one line with
   strength, pack size and its other groups, plus the box photo if it was
   kept. Its ⋮ button holds Edit, Move to…, Archive and, last, Delete. A

@@ -49,6 +49,36 @@ abstract final class Brand {
         ),
   );
 
+  /// The colours of a section of the medicine list: [tint] behind its icon
+  /// and [ink] for the icon and the line its medicines hang on. Each time of
+  /// day has its own (dawn amber, noon yellow, dusk indigo); own tags are
+  /// mint and No tag is grey. Ink on tint always reads at 4.5:1 or more.
+  static ({Color tint, Color ink}) sectionColours(String? tag, Brightness brightness) {
+    final light = brightness == Brightness.light;
+    return switch (tag) {
+      MedicineTags.morning =>
+        light
+            ? (tint: const Color(0xFFFDECCC), ink: const Color(0xFF7A4A00))
+            : (tint: const Color(0xFF3A2C12), ink: const Color(0xFFFFCF7A)),
+      MedicineTags.noon =>
+        light
+            ? (tint: const Color(0xFFFFF4B8), ink: const Color(0xFF5F5000))
+            : (tint: const Color(0xFF37330F), ink: const Color(0xFFF2DF6B)),
+      MedicineTags.evening =>
+        light
+            ? (tint: const Color(0xFFE2E2FB), ink: const Color(0xFF3A3A9A))
+            : (tint: const Color(0xFF1E1F3D), ink: const Color(0xFFB9BAFF)),
+      null =>
+        light
+            ? (tint: const Color(0xFFE1EAE7), ink: const Color(0xFF3F4F4D))
+            : (tint: const Color(0xFF243331), ink: const Color(0xFFB4C7C3)),
+      _ =>
+        light
+            ? (tint: const Color(0xFFCDF3E8), ink: const Color(0xFF0E5F5B))
+            : (tint: const Color(0xFF16524C), ink: const Color(0xFFCDF3E8)),
+    };
+  }
+
   static ThemeData _theme(ColorScheme scheme) {
     final base = ThemeData(colorScheme: scheme, useMaterial3: true);
     final text = base.textTheme.apply(

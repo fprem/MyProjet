@@ -22,6 +22,10 @@ class ArchiveRepository extends ChangeNotifier {
   bool _onboarded = false;
   bool _phoneColours = false;
 
+  /// Per profile, the sections of the Taking list the person folded away.
+  /// No tag is stored as '' (a real tag is never empty).
+  final Map<String, Set<String>> _folded = {};
+
   static Future<ArchiveRepository> open(ArchiveStore store, {PhotoStore? photos}) async {
     final repo = ArchiveRepository._(store, photos ?? MemoryPhotoStore());
     final json = await store.read();
@@ -36,6 +40,10 @@ class ArchiveRepository extends ChangeNotifier {
       // already found their way around.
       repo._onboarded = json['onboarded'] as bool? ?? repo._profiles.isNotEmpty;
       repo._phoneColours = json['phoneColours'] as bool? ?? false;
+      for (final MapEntry(:key, :value)
+          in (json['folded'] as Map<String, dynamic>? ?? const {}).entries) {
+        repo._folded[key] = {for (final t in value as List) t as String};
+      }
     }
     return repo;
   }
@@ -55,6 +63,19 @@ class ArchiveRepository extends ChangeNotifier {
 
   Future<void> setPhoneColours(bool on) async {
     _phoneColours = on;
+    await _save();
+  }
+
+  /// The sections of [profileId]'s list that are folded: their tags, with
+  /// null for No tag. Kept on this phone, not in backups.
+  Set<String?> foldedSections(String profileId) => {
+    for (final t in _folded[profileId] ?? const <String>{}) t.isEmpty ? null : t,
+  };
+
+  Future<void> setSectionFolded(String profileId, String? tag, bool folded) async {
+    final set = _folded.putIfAbsent(profileId, () => {});
+    folded ? set.add(tag ?? '') : set.remove(tag ?? '');
+    if (set.isEmpty) _folded.remove(profileId);
     await _save();
   }
 
@@ -81,6 +102,7 @@ class ArchiveRepository extends ChangeNotifier {
     final gone = _medicines.where((m) => m.profileId == profileId).toList();
     _profiles.removeWhere((p) => p.id == profileId);
     _medicines.removeWhere((m) => m.profileId == profileId);
+    _folded.remove(profileId);
     await _save();
     for (final m in gone) {
       if (m.hasPhoto) await _photos.delete(m.id);
@@ -288,6 +310,7 @@ class ArchiveRepository extends ChangeNotifier {
       'medicines': _medicines.map((m) => m.toJson()).toList(),
       'onboarded': _onboarded,
       'phoneColours': _phoneColours,
+      'folded': {for (final MapEntry(:key, :value) in _folded.entries) key: value.toList()},
     });
     notifyListeners();
   }

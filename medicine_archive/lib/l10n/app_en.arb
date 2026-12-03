@@ -99,7 +99,7 @@
       }
     }
   },
-  "dragHint": "Hold a medicine and drag it to another group to change its tag.",
+  "dragHint": "Tap a group to fold it. Hold a medicine and drag it to another group to change its tag.",
   "deleteProfileQuestion": "Delete {name} and all their medicines?",
   "@deleteProfileQuestion": {
     "placeholders": {

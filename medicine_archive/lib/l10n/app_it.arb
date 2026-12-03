@@ -33,7 +33,7 @@
   "medicineArchived": "{name} archiviato",
   "medicineRestored": "{name} ripristinato",
   "medicineMoved": "{name} spostato in {group}",
-  "dragHint": "Tieni premuto un farmaco e trascinalo in un altro gruppo per cambiargli etichetta.",
+  "dragHint": "Tocca un gruppo per chiuderlo. Tieni premuto un farmaco e trascinalo in un altro gruppo per cambiargli etichetta.",
   "deleteProfileQuestion": "Eliminare {name} e tutti i suoi farmaci?",
   "scanBox": "Scansiona scatola",
   "deleteProfile": "Elimina profilo",
