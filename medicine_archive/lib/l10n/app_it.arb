@@ -139,5 +139,10 @@
   "noMatch": "Nessun farmaco corrisponde a \"{query}\"",
   "typeItIn": "Scrivi a mano",
   "clearSearch": "Cancella la ricerca",
-  "usePhoneColours": "Usa i colori del telefono"
+  "usePhoneColours": "Usa i colori del telefono",
+  "showDoctor": "Mostra al medico",
+  "doctorDate": "Farmaci in uso · {date}",
+  "turnSideways": "Ruota in orizzontale",
+  "turnUpright": "Ruota in verticale",
+  "notTakingAny": "{name} non prende nessun farmaco."
 }

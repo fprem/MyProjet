@@ -10,6 +10,7 @@ import '../l10n/l10n.dart';
 import '../scan/barcode_scan.dart';
 import '../scan/photo_scanner.dart';
 import 'brand.dart';
+import 'doctor_screen.dart';
 import 'empty_state.dart';
 import 'medicine_form_screen.dart';
 
@@ -482,6 +483,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 final searching = all.length > searchFrom;
                 return SliverMainAxisGroup(
                   slivers: [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  DoctorScreen(repository: _repo, profile: widget.profile),
+                            ),
+                          ),
+                          icon: const Icon(Icons.medical_information_outlined),
+                          label: Text(l10n.showDoctor),
+                        ),
+                      ),
+                    ),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

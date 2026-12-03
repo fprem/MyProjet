@@ -937,6 +937,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use my phone\'s colours'**
   String get usePhoneColours;
+
+  /// Button on a profile: opens a large, read-only list of what the person takes, to show a doctor or pharmacist.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the doctor'**
+  String get showDoctor;
+
+  /// No description provided for @doctorDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines taken · {date}'**
+  String doctorDate(String date);
+
+  /// No description provided for @turnSideways.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn sideways'**
+  String get turnSideways;
+
+  /// No description provided for @turnUpright.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn upright'**
+  String get turnUpright;
+
+  /// No description provided for @notTakingAny.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not taking any medicines.'**
+  String notTakingAny(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -510,4 +510,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usePhoneColours => 'Use my phone\'s colours';
+
+  @override
+  String get showDoctor => 'Show the doctor';
+
+  @override
+  String doctorDate(String date) {
+    return 'Medicines taken · $date';
+  }
+
+  @override
+  String get turnSideways => 'Turn sideways';
+
+  @override
+  String get turnUpright => 'Turn upright';
+
+  @override
+  String notTakingAny(String name) {
+    return '$name is not taking any medicines.';
+  }
 }
