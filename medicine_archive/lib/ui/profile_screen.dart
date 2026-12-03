@@ -342,6 +342,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ];
     }
+    final folded = _repo.foldedSections(widget.profile.id);
     return [
       SliverToBoxAdapter(
         child: Padding(
@@ -358,18 +359,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 key: ValueKey('section-${g.tag ?? 'none'}'),
                 tag: g.tag,
                 onDrop: _move,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _GroupHeader(tag: g.tag, count: g.medicines.length),
-                    for (final m in g.medicines) _card(m, group: g.tag, grouped: true),
-                  ],
-                ),
+                child: _section(g, open: !folded.contains(g.tag)),
               ),
           ],
         ),
       ),
     ];
+  }
+
+  /// One section: a header row that folds it, and while open its medicines
+  /// hanging on a line in the section's colour.
+  Widget _section(TagGroup g, {required bool open}) {
+    final key = g.tag ?? 'none';
+    final ink = Brand.sectionColours(g.tag, Theme.of(context).brightness).ink;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _GroupHeader(
+          key: ValueKey('header-$key'),
+          tag: g.tag,
+          count: g.medicines.length,
+          open: open,
+          onTap: () => _repo.setSectionFolded(widget.profile.id, g.tag, open),
+        ),
+        if (open)
+          Padding(
+            padding: const EdgeInsets.only(left: 22, bottom: 6),
+            child: DecoratedBox(
+              key: ValueKey('line-$key'),
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: ink, width: 2)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final m in g.medicines) _card(m, group: g.tag, grouped: true)],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 
   /// [medicines] whose name has what is typed in the search field.
@@ -775,39 +806,79 @@ class _DropZone extends StatelessWidget {
   }
 }
 
+/// The row that starts a section: its icon, name and count, and an arrow.
+/// Tapping it folds the section away or opens it again.
 class _GroupHeader extends StatelessWidget {
-  const _GroupHeader({required this.tag, required this.count});
+  const _GroupHeader({
+    super.key,
+    required this.tag,
+    required this.count,
+    required this.open,
+    required this.onTap,
+  });
   final String? tag;
   final int count;
+  final bool open;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final colours = Brand.sectionColours(tag, theme.brightness);
+    final key = tag ?? 'none';
     return Semantics(
+      container: true,
       header: true,
+      button: true,
+      enabled: true,
+      focusable: true,
+      expanded: open,
       label: '${context.l10n.group(tag)}, $count',
+      onTap: onTap,
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 14, 4, 10),
-        child: Row(
-          spacing: 10,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(10),
+        padding: const EdgeInsets.only(top: 6, bottom: 8),
+        child: Material(
+          color: scheme.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    DecoratedBox(
+                      key: ValueKey('icon-$key'),
+                      decoration: BoxDecoration(
+                        color: colours.tint,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: SizedBox.square(
+                        dimension: 34,
+                        child: Icon(tagIcon(tag), size: 19, color: colours.ink),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(context.l10n.group(tag), style: theme.textTheme.titleMedium),
+                    ),
+                    Text(
+                      '$count',
+                      style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                    Icon(
+                      open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
               ),
-              child: Icon(tagIcon(tag), size: 18, color: scheme.primary),
             ),
-            Flexible(child: Text(context.l10n.group(tag), style: theme.textTheme.titleMedium)),
-            Text(
-              '$count',
-              style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ],
+          ),
         ),
       ),
     );

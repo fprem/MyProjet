@@ -137,7 +137,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dragHint =>
-      'Tieni premuto un farmaco e trascinalo in un altro gruppo per cambiargli etichetta.';
+      'Tocca un gruppo per chiuderlo. Tieni premuto un farmaco e trascinalo in un altro gruppo per cambiargli etichetta.';
 
   @override
   String deleteProfileQuestion(String name) {

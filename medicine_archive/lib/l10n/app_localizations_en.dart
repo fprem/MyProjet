@@ -136,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dragHint =>
-      'Hold a medicine and drag it to another group to change its tag.';
+      'Tap a group to fold it. Hold a medicine and drag it to another group to change its tag.';
 
   @override
   String deleteProfileQuestion(String name) {

@@ -164,6 +164,14 @@ Future<void> main() async {
     unit: 'compresse',
     tags: [MedicineTags.morning],
   );
+  await repository.addMedicine(
+    anna.id,
+    name: 'Cardioaspirina',
+    strength: '100 mg',
+    quantity: 30,
+    unit: 'compresse',
+    tags: [MedicineTags.noon],
+  );
   // Long names shrink to fit, or wrap between words.
   await repository.addMedicine(
     anna.id,
