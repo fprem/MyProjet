@@ -11,6 +11,17 @@ read, and save it under the right profile.
   with Google ML Kit (nothing is sent online), and guesses the name (the
   biggest text, plus the dosage such as "500 mg") and the pack size ("20
   compresse", "24 tablets", "100 ml").
+- **Running low:** for medicines taken at set times of day, the app works
+  out when the open box runs out: the quantity (plus spare boxes at home),
+  divided by the times of day it is taken and how many each time (in steps
+  of a half), counted from the day the box was opened. A new medicine counts
+  from today; all of this is in a "Running low" section at the end of the
+  form. In its last week the card gets an amber "About 5 days left" tag, and
+  a red "Probably finished" one from the day it should be empty; a line under
+  the name lists them, soonest first. "I opened a new box today", first in a
+  medicine's ⋮ menu, restarts the count and uses up a spare box (with Undo).
+  "When needed" medicines, liquids (ml, drops), archived medicines and the
+  doctor page never warn. It assumes every dose is taken.
 - **Tags:** give each medicine Morning, Noon or Evening (any of them) and
   your own tags, such as "When needed". The list is grouped by tag, and
   holding a medicine lets you drag it to another group to change its tag

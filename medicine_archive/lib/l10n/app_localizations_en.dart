@@ -529,4 +529,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String notTakingAny(String name) {
     return '$name is not taking any medicines.';
   }
+
+  @override
+  String get runningLow => 'Running low';
+
+  @override
+  String get perDoseLabel => 'Each time you take';
+
+  @override
+  String get fewerPerDose => 'Fewer each time';
+
+  @override
+  String get morePerDose => 'More each time';
+
+  @override
+  String get openedOnLabel => 'Box opened on';
+
+  @override
+  String get openedOnNotSet => 'Not set';
+
+  @override
+  String get spareBoxesLabel => 'Boxes at home, besides the open one';
+
+  @override
+  String get fewerBoxes => 'Fewer boxes';
+
+  @override
+  String get moreBoxes => 'More boxes';
+
+  @override
+  String lastsUntil(String date) {
+    return 'Lasts until $date. A warning comes a week before.';
+  }
+
+  @override
+  String get supplyNeeds =>
+      'Add the quantity and when you take it, and the app warns you before the box runs out.';
+
+  @override
+  String daysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'About $days days left',
+      one: 'Runs out tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get probablyFinished => 'Probably finished';
+
+  @override
+  String runsOutIn(String name, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$name runs out in about $days days',
+      one: '$name runs out tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String isProbablyFinished(String name) {
+    return '$name is probably finished';
+  }
+
+  @override
+  String get newBoxToday => 'I opened a new box today';
+
+  @override
+  String newBoxNoted(String name) {
+    return 'New box noted for $name';
+  }
 }

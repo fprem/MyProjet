@@ -148,6 +148,9 @@ Future<Uint8List> _drawBox(List<LabelLine> lines) async {
 Future<void> main() async {
   final repository = await ArchiveRepository.open(_MemoryStore());
   final anna = await repository.createProfile('Anna');
+  // Opening days relative to today, so the running-low warnings always show.
+  final now = DateTime.now();
+  DateTime daysAgo(int n) => DateTime(now.year, now.month, now.day - n);
   await repository.addMedicine(
     anna.id,
     name: 'Aspirina',
@@ -163,6 +166,7 @@ Future<void> main() async {
     quantity: 50,
     unit: 'compresse',
     tags: [MedicineTags.morning],
+    openedOn: daysAgo(45),
   );
   await repository.addMedicine(
     anna.id,
@@ -171,6 +175,7 @@ Future<void> main() async {
     quantity: 30,
     unit: 'compresse',
     tags: [MedicineTags.noon],
+    openedOn: daysAgo(33),
   );
   // Long names shrink to fit, or wrap between words.
   await repository.addMedicine(
