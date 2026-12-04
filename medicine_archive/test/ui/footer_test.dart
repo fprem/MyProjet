@@ -47,10 +47,7 @@ void main() {
   Finder bar() => find.byKey(const ValueKey('action-bar'));
   Finder inBar(String name) => find.descendant(of: bar(), matching: find.byTooltip(name));
   Rect button(WidgetTester tester, String name) => tester.getRect(
-    find.descendant(
-      of: inBar(name),
-      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-    ),
+    find.descendant(of: inBar(name), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)),
   );
 
   testWidgets('Scan, Type and Doctor sit on one row in a bar at the bottom', (tester) async {
