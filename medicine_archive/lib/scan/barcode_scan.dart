@@ -1,14 +1,18 @@
 import 'package:flutter/widgets.dart';
 
+import '../data/expiry.dart';
+
 /// What the live barcode scanner ended with.
 sealed class BarcodeScan {
   const BarcodeScan();
 }
 
-/// An AIC code was read from the box's barcode.
+/// An AIC code was read from the box's barcode. A GS1 Data Matrix also
+/// carries the expiry.
 final class BarcodeRead extends BarcodeScan {
-  const BarcodeRead(this.aic);
+  const BarcodeRead(this.aic, {this.expires});
   final String aic;
+  final Expiry? expires;
 }
 
 /// The person chose to photograph the box instead.

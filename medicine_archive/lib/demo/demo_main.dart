@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../data/archive_repository.dart';
 import '../data/archive_store.dart';
+import '../data/expiry.dart';
 import '../data/tags.dart';
 import '../scan/aic_code.dart';
 import '../scan/barcode_scan.dart';
@@ -54,6 +55,7 @@ const _sampleBoxes = <List<LabelLine>>[
     LabelLine('TACHIPIRINA', 40, top: 140),
     LabelLine('500 mg', 20, top: 200),
     LabelLine('20 compresse', 14, top: 240),
+    LabelLine('Lotto 4B21X  Scad. 09/2027', 8, top: 300),
   ],
   [
     LabelLine('Moment', 36, top: 100),
@@ -148,6 +150,9 @@ Future<Uint8List> _drawBox(List<LabelLine> lines) async {
 Future<void> main() async {
   final repository = await ArchiveRepository.open(_MemoryStore());
   final anna = await repository.createProfile('Anna');
+  // Expiry dates relative to today, so the warnings always show.
+  final now = DateTime.now();
+  final lastMonth = DateTime(now.year, now.month - 1);
   await repository.addMedicine(
     anna.id,
     name: 'Aspirina',
@@ -155,6 +160,7 @@ Future<void> main() async {
     quantity: 10,
     unit: 'compresse',
     tags: ['When needed'],
+    expires: Expiry(lastMonth.year, lastMonth.month),
   );
   await repository.addMedicine(
     anna.id,
@@ -163,6 +169,7 @@ Future<void> main() async {
     quantity: 50,
     unit: 'compresse',
     tags: [MedicineTags.morning],
+    expires: Expiry(now.year + 1, 3),
   );
   await repository.addMedicine(
     anna.id,
@@ -171,6 +178,7 @@ Future<void> main() async {
     quantity: 30,
     unit: 'compresse',
     tags: [MedicineTags.noon],
+    expires: Expiry(now.year, now.month),
   );
   // Long names shrink to fit, or wrap between words.
   await repository.addMedicine(
@@ -233,7 +241,10 @@ Future<BarcodeScan?> _sampleBarcodeScan(BuildContext context) => Navigator.push<
               style: TextStyle(color: Colors.white, fontSize: 16),
             ),
             FilledButton.icon(
-              onPressed: () => Navigator.pop(context, BarcodeRead(AicCode.fromBarcode('0D4YD5')!)),
+              onPressed: () => Navigator.pop(
+                context,
+                BarcodeRead(AicCode.fromBarcode('0D4YD5')!, expires: const Expiry(2027, 9)),
+              ),
               icon: const Icon(Icons.qr_code_scanner_rounded),
               label: const Text('Tachipirina barcode'),
             ),

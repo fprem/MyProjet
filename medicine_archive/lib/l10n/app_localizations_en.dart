@@ -529,4 +529,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String notTakingAny(String name) {
     return '$name is not taking any medicines.';
   }
+
+  @override
+  String get expiryField => 'Expiry (optional)';
+
+  @override
+  String get expiryPickTitle => 'Expiry date';
+
+  @override
+  String get expiryNone => 'No date';
+
+  @override
+  String get previousYear => 'Previous year';
+
+  @override
+  String get nextYear => 'Next year';
+
+  @override
+  String get expiresSoon => 'Expires soon';
+
+  @override
+  String get expired => 'Expired';
+
+  @override
+  String expiringCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicines expire soon',
+      one: '1 medicine expires soon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expiredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicines have expired',
+      one: '1 medicine has expired',
+    );
+    return '$_temp0';
+  }
 }

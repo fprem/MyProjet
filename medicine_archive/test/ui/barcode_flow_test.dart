@@ -126,6 +126,8 @@ void main() {
     await scanBox(tester);
 
     await scrollTo(tester, 'Add a photo of the box');
+    await tester.ensureVisible(find.text('Add a photo of the box'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add a photo of the box'));
     await tester.pumpAndSettle();
     expect(photosTaken, ['/tmp/photo.jpg']);
@@ -152,6 +154,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await scrollTo(tester, 'Add a photo of the box');
+    await tester.ensureVisible(find.text('Add a photo of the box'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add a photo of the box'));
     await tester.pumpAndSettle();
     await scrollTo(tester, 'Save');

@@ -72,6 +72,7 @@ void main() {
       await tester.tap(find.byTooltip('Type it in'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Eutirox');
+      await tester.pump();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(repo.medicinesOf(anna.id).single.expires, isNull);
@@ -106,19 +107,19 @@ void main() {
   });
 
   group('in the list', () {
-    testWidgets('a medicine shows its expiry on its detail line', (tester) async {
+    testWidgets('a date far off stays off the card, to keep the list calm', (tester) async {
       await repo.addMedicine(anna.id, name: 'Eutirox', strength: '50 mcg', expires: farAhead);
       await pumpAnna(tester);
-      expect(find.textContaining('Exp. ${farAhead.label}'), findsOneWidget);
-      expect(find.text('Expires soon'), findsNothing);
-      expect(find.text('Expired'), findsNothing);
+      expect(find.textContaining(farAhead.label), findsNothing);
+      expect(find.textContaining('Expires soon'), findsNothing);
+      expect(find.textContaining('Expired'), findsNothing);
       expect(banner(), findsNothing, reason: 'nothing to warn about');
     });
 
     testWidgets('one expiring this month is marked, and counted under the name', (tester) async {
       await repo.addMedicine(anna.id, name: 'Eutirox', expires: thisMonth);
       await pumpAnna(tester);
-      expect(find.text('Expires soon'), findsOneWidget);
+      expect(find.text('Expires soon · ${thisMonth.label}'), findsOneWidget);
       expect(
         find.descendant(of: banner(), matching: find.text('1 medicine expires soon')),
         findsOneWidget,
@@ -129,7 +130,7 @@ void main() {
       await repo.addMedicine(anna.id, name: 'Eutirox', expires: lastMonth);
       await repo.addMedicine(anna.id, name: 'Tachipirina', expires: lastMonth);
       await pumpAnna(tester);
-      expect(find.text('Expired'), findsNWidgets(2));
+      expect(find.text('Expired · ${lastMonth.label}'), findsNWidgets(2));
       expect(
         find.descendant(of: banner(), matching: find.text('2 medicines have expired')),
         findsOneWidget,
@@ -147,7 +148,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await repo.addMedicine(anna.id, name: 'Eutirox', expires: lastMonth);
       await pumpAnna(tester);
-      expect(find.bySemanticsLabel(RegExp('Eutirox.*Expired')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'Eutirox[\s\S]*Expired')), findsOneWidget);
       handle.dispose();
     });
 
@@ -155,9 +156,8 @@ void main() {
       await repo.addMedicine(anna.id, name: 'Eutirox', expires: thisMonth);
       await repo.addMedicine(anna.id, name: 'Tachipirina', expires: lastMonth);
       await pumpAnna(tester, locale: const Locale('it'));
-      expect(find.text('Scade a breve'), findsOneWidget);
-      expect(find.text('Scaduto'), findsOneWidget);
-      expect(find.textContaining('Scad. ${thisMonth.label}'), findsOneWidget);
+      expect(find.text('Scade a breve · ${thisMonth.label}'), findsOneWidget);
+      expect(find.text('Scaduto · ${lastMonth.label}'), findsOneWidget);
       expect(find.text('1 farmaco scade a breve'), findsOneWidget);
       expect(find.text('1 farmaco è scaduto'), findsOneWidget);
     });
@@ -168,7 +168,7 @@ void main() {
     await pumpAnna(tester);
     await tester.tap(find.byTooltip('Show the doctor'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Exp.'), findsNothing);
-    expect(find.text('Expired'), findsNothing);
+    expect(find.textContaining('Expired'), findsNothing);
+    expect(find.textContaining(lastMonth.label), findsNothing);
   });
 }

@@ -967,6 +967,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} is not taking any medicines.'**
   String notTakingAny(String name);
+
+  /// Form field for the month and year printed on the box after SCAD. or EXP.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry (optional)'**
+  String get expiryField;
+
+  /// No description provided for @expiryPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get expiryPickTitle;
+
+  /// No description provided for @expiryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get expiryNone;
+
+  /// No description provided for @previousYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous year'**
+  String get previousYear;
+
+  /// No description provided for @nextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get nextYear;
+
+  /// No description provided for @expiresSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires soon'**
+  String get expiresSoon;
+
+  /// No description provided for @expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get expired;
+
+  /// No description provided for @expiringCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 medicine expires soon} other{{count} medicines expire soon}}'**
+  String expiringCount(int count);
+
+  /// No description provided for @expiredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 medicine has expired} other{{count} medicines have expired}}'**
+  String expiredCount(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -114,6 +114,13 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Scan box'));
         await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text('Keep the box photo'),
+          200,
+          scrollable: find
+              .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+              .last,
+        );
         await tester.tap(find.text('Keep the box photo'));
         await tester.pumpAndSettle();
         await meetsAll(tester);

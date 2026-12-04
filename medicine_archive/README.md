@@ -11,6 +11,16 @@ read, and save it under the right profile.
   with Google ML Kit (nothing is sent online), and guesses the name (the
   biggest text, plus the dosage such as "500 mg") and the pack size ("20
   compresse", "24 tablets", "100 ml").
+- **Expiry dates:** each medicine can keep the month and year printed on
+  its box (boxes give no day, so it is good until the end of that month).
+  Scan box fills it in when it can: from the GS1 Data Matrix on newer boxes
+  (application identifier 17), or from the text after SCAD., SCADENZA, EXP
+  or "Use by" (other dates on a box are ignored). Otherwise it is picked in
+  the form: choose the year, tap the month. In the Taking tab a medicine
+  within 30 days of its date gets an amber "Expires soon" tag with the date,
+  one past it a red "Expired" tag, and a line under the name counts them.
+  Dates further off stay off the card, to keep the list calm. Archived
+  medicines and the doctor page never warn.
 - **Tags:** give each medicine Morning, Noon or Evening (any of them) and
   your own tags, such as "When needed". The list is grouped by tag, and
   holding a medicine lets you drag it to another group to change its tag
