@@ -47,7 +47,7 @@ void main() {
   Finder bar() => find.byKey(const ValueKey('action-bar'));
   Finder inBar(String name) => find.descendant(of: bar(), matching: find.byTooltip(name));
   Rect button(WidgetTester tester, String name) => tester.getRect(
-    find.ancestor(of: inBar(name), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)),
+    find.descendant(of: inBar(name), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)),
   );
 
   testWidgets('Scan, Type and Doctor sit on one row in a bar at the bottom', (tester) async {
@@ -109,7 +109,7 @@ void main() {
     expect(type.left - scan.right, lessThanOrEqualTo(2), reason: 'joined');
     expect(doctor.left - type.right, greaterThanOrEqualTo(8), reason: 'apart');
     final doctorButton = tester.widget(
-      find.ancestor(
+      find.descendant(
         of: inBar('Show the doctor'),
         matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
       ),

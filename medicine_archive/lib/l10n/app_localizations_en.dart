@@ -171,7 +171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMedicinesMessage =>
-      'Tap Scan box to read a medicine box. Only what you check and save is kept, encrypted on this phone.';
+      'Tap the scan button below to read a medicine box. Only what you check and save is kept, encrypted on this phone.';
 
   @override
   String get readingLabel => 'Reading the label…';

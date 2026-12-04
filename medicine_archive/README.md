@@ -15,7 +15,8 @@ read, and save it under the right profile.
   your own tags, such as "When needed". The list is grouped by tag, and
   holding a medicine lets you drag it to another group to change its tag
   (with Undo).
-- **Show the doctor:** the button under a profile's name opens a read-only
+- **Show the doctor:** the medical-card button at the right of the
+  bottom bar opens a read-only
   page to hand across a desk: the name, today's date and every medicine
   being taken, in large type, grouped by Morning, Noon, Evening and the
   other tags. The screen stays on while it is open (FLAG_KEEP_SCREEN_ON
@@ -31,11 +32,14 @@ read, and save it under the right profile.
 - **The list:** each medicine shows its name at full size and one line with
   strength, pack size and its other groups, plus the box photo if it was
   kept. Its ⋮ button holds Edit, Move to…, Archive and, last, Delete. A
-  search field appears once a tab has more than 8 medicines. Scan box and
-  "Type it in" (add by hand) sit side by side, equally wide, fixed at the
-  bottom. There is no line or band: the list scrolls under them and fades
-  out, and ends with enough room that the last card scrolls clear. With
-  very large text they stack.
+  search field appears once a tab has more than 8 medicines. A compact bar
+  fixed at the bottom holds three icon buttons, centred: Scan box and Type
+  it in (add by hand) joined as a pair, and Show the doctor apart and
+  outlined. They are icons only (48 dp tall), so the bar is the same in
+  every language and at every text size; a long press shows each name and
+  screen readers read it. There is no line or band: the list scrolls under
+  the bar and fades out, and ends with enough room that the last card
+  scrolls clear.
 - **Backup:** Export backup (menu on the profiles screen) saves every
   profile, medicine, tag and kept photo in one file, encrypted with a
   password you choose (PBKDF2 + AES-256-GCM). Import backup puts it back,

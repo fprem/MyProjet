@@ -431,13 +431,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
               scan: _ActionButton(
                 onPressed: _scan,
                 icon: Icons.document_scanner_outlined,
-                label: l10n.scanBox,
+                name: l10n.scanBox,
+                joined: _Joined.left,
               ),
               typeIn: _ActionButton(
-                tonal: true,
                 onPressed: () => _openForm(title: l10n.addMedicine),
                 icon: Icons.edit_outlined,
-                label: l10n.typeItIn,
+                name: l10n.typeItIn,
+                joined: _Joined.right,
+              ),
+              doctor: _ActionButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => DoctorScreen(repository: _repo, profile: widget.profile),
+                  ),
+                ),
+                icon: Icons.medical_information_outlined,
+                name: l10n.showDoctor,
+                outlined: true,
               ),
             ),
       body: CustomScrollView(
@@ -466,22 +478,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 final searching = all.length > searchFrom;
                 return SliverMainAxisGroup(
                   slivers: [
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                        child: FilledButton.tonalIcon(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  DoctorScreen(repository: _repo, profile: widget.profile),
-                            ),
-                          ),
-                          icon: const Icon(Icons.medical_information_outlined),
-                          label: Text(l10n.showDoctor),
-                        ),
-                      ),
-                    ),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -771,13 +767,16 @@ class _Reading extends StatelessWidget {
   }
 }
 
-/// The bar fixed at the bottom of a profile, with its two ways to add a
-/// medicine side by side and equally wide; one above the other when the
-/// text is too large for that.
+/// The bar fixed at the bottom of a profile: a compact, centred row of icon
+/// buttons. Scan box and Type it in (the two ways to add a medicine) are
+/// joined; Show the doctor stands apart. Icons only, so the bar is the same
+/// size in every language and at every text size; each button keeps its
+/// name as a tooltip and for screen readers.
 class _ActionBar extends StatelessWidget {
-  const _ActionBar({required this.scan, required this.typeIn});
+  const _ActionBar({required this.scan, required this.typeIn, required this.doctor});
   final Widget scan;
   final Widget typeIn;
+  final Widget doctor;
 
   @override
   Widget build(BuildContext context) {
@@ -796,27 +795,10 @@ class _ActionBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // Each button needs about 150 dp of room per unit of text size.
-              final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-              final sideBySide = constraints.maxWidth / scale >= 300;
-              return sideBySide
-                  ? Row(
-                      spacing: 12,
-                      children: [
-                        Expanded(child: scan),
-                        Expanded(child: typeIn),
-                      ],
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 8,
-                      children: [scan, typeIn],
-                    );
-            },
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [scan, const SizedBox(width: 2), typeIn, const SizedBox(width: 12), doctor],
           ),
         ),
       ),
@@ -824,28 +806,60 @@ class _ActionBar extends StatelessWidget {
   }
 }
 
+/// Which side of a joined pair a button is on.
+enum _Joined { left, right }
+
 class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.onPressed,
     required this.icon,
-    required this.label,
-    this.tonal = false,
+    required this.name,
+    this.joined,
+    this.outlined = false,
   });
   final VoidCallback onPressed;
   final IconData icon;
-  final String label;
-  final bool tonal;
+  final String name;
+  final _Joined? joined;
+  final bool outlined;
+
+  static const _size = Size(72, 48);
 
   @override
   Widget build(BuildContext context) {
-    final style = FilledButton.styleFrom(
-      minimumSize: const Size(0, 56),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+    const round = Radius.circular(24), tight = Radius.circular(6);
+    final shape = RoundedRectangleBorder(
+      borderRadius: switch (joined) {
+        _Joined.left => const BorderRadius.horizontal(left: round, right: tight),
+        _Joined.right => const BorderRadius.horizontal(left: tight, right: round),
+        null => const BorderRadius.all(round),
+      },
     );
-    final text = Text(label, textAlign: TextAlign.center);
-    return tonal
-        ? FilledButton.tonalIcon(style: style, onPressed: onPressed, icon: Icon(icon), label: text)
-        : FilledButton.icon(style: style, onPressed: onPressed, icon: Icon(icon), label: text);
+    final child = Icon(icon, semanticLabel: name);
+    final scheme = Theme.of(context).colorScheme;
+    final Widget button = outlined
+        ? OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              fixedSize: _size,
+              minimumSize: _size,
+              padding: EdgeInsets.zero,
+              shape: shape,
+              side: BorderSide(color: scheme.primary, width: 2),
+            ),
+            onPressed: onPressed,
+            child: child,
+          )
+        : FilledButton(
+            style: FilledButton.styleFrom(
+              fixedSize: _size,
+              minimumSize: _size,
+              padding: EdgeInsets.zero,
+              shape: shape,
+            ),
+            onPressed: onPressed,
+            child: child,
+          );
+    return Tooltip(message: name, excludeFromSemantics: true, child: button);
   }
 }
 
