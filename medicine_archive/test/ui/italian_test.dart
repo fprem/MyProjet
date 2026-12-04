@@ -50,7 +50,10 @@ void main() {
       expect(find.text('In uso (2)'), findsOneWidget);
       expect(find.text('Scrivi a mano'), findsOneWidget);
       expect(find.text('Mattina'), findsOneWidget);
+      // The buttons now sit in a bar under the list, so scroll to the end.
+      await tester.scrollUntilVisible(find.text('Sera'), 200);
       expect(find.text('Sera'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Eutirox'), -200);
 
       await tester.tap(find.byTooltip('Opzioni per Eutirox'));
       await tester.pumpAndSettle();
@@ -89,6 +92,11 @@ void main() {
       await tester.tap(find.text('Anna'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      await tester.dragUntilVisible(
+        find.text('Mattina'),
+        find.byType(CustomScrollView),
+        const Offset(0, -150),
+      );
       await tester.tap(find.text('Amoxicillina e Acido Clavulanico Sandoz').first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

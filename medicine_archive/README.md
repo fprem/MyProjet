@@ -31,8 +31,10 @@ read, and save it under the right profile.
 - **The list:** each medicine shows its name at full size and one line with
   strength, pack size and its other groups, plus the box photo if it was
   kept. Its ⋮ button holds Edit, Move to…, Archive and, last, Delete. A
-  search field appears once a tab has more than 8 medicines. "Type it in"
-  next to Scan box adds a medicine by hand.
+  search field appears once a tab has more than 8 medicines. Scan box and
+  "Type it in" (add by hand) sit side by side, equally wide, in a bar fixed
+  at the bottom, so they never cover the list; with very large text they
+  stack.
 - **Backup:** Export backup (menu on the profiles screen) saves every
   profile, medicine, tag and kept photo in one file, encrypted with a
   password you choose (PBKDF2 + AES-256-GCM). Import backup puts it back,

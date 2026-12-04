@@ -17,11 +17,8 @@ import 'medicine_form_screen.dart';
 /// A tab gets a search field once it has more medicines than this.
 const searchFrom = 8;
 
-/// Tighter than the theme's, so both buttons fit side by side on most phones.
-const _fabPadding = EdgeInsetsDirectional.symmetric(horizontal: 20);
-
-/// Room under the list so the last card can scroll clear of the buttons.
-const _bottomRoom = 176.0;
+/// Room under the list, so the last card doesn't sit against the button bar.
+const _bottomRoom = 24.0;
 
 /// One person's medicines, with Scan box as the main action.
 class ProfileScreen extends StatefulWidget {
@@ -426,35 +423,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: _reading
+      bottomNavigationBar: _reading
           ? null
-          : Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              // Side by side, or one above the other when the text is large.
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  FloatingActionButton.extended(
-                    heroTag: null,
-                    extendedPadding: _fabPadding,
-                    onPressed: _scan,
-                    icon: const Icon(Icons.document_scanner_outlined),
-                    label: Text(l10n.scanBox),
-                  ),
-                  FloatingActionButton.extended(
-                    heroTag: null,
-                    extendedPadding: _fabPadding,
-                    backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-                    foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
-                    onPressed: () => _openForm(title: l10n.addMedicine),
-                    icon: const Icon(Icons.edit_outlined),
-                    label: Text(l10n.typeItIn),
-                  ),
-                ],
+          : _ActionBar(
+              scan: _ActionButton(
+                onPressed: _scan,
+                icon: Icons.document_scanner_outlined,
+                label: l10n.scanBox,
+              ),
+              typeIn: _ActionButton(
+                tonal: true,
+                onPressed: () => _openForm(title: l10n.addMedicine),
+                icon: Icons.edit_outlined,
+                label: l10n.typeItIn,
               ),
             ),
       body: CustomScrollView(
@@ -779,6 +760,79 @@ class _Reading extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The bar fixed at the bottom of a profile, with its two ways to add a
+/// medicine side by side and equally wide; one above the other when the
+/// text is too large for that.
+class _ActionBar extends StatelessWidget {
+  const _ActionBar({required this.scan, required this.typeIn});
+  final Widget scan;
+  final Widget typeIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      key: const ValueKey('action-bar'),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Each button needs about 150 dp of room per unit of text size.
+              final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+              final sideBySide = constraints.maxWidth / scale >= 300;
+              return sideBySide
+                  ? Row(
+                      spacing: 12,
+                      children: [
+                        Expanded(child: scan),
+                        Expanded(child: typeIn),
+                      ],
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 8,
+                      children: [scan, typeIn],
+                    );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.onPressed,
+    required this.icon,
+    required this.label,
+    this.tonal = false,
+  });
+  final VoidCallback onPressed;
+  final IconData icon;
+  final String label;
+  final bool tonal;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = FilledButton.styleFrom(
+      minimumSize: const Size(0, 56),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+    );
+    final text = Text(label, textAlign: TextAlign.center);
+    return tonal
+        ? FilledButton.tonalIcon(style: style, onPressed: onPressed, icon: Icon(icon), label: text)
+        : FilledButton.icon(style: style, onPressed: onPressed, icon: Icon(icon), label: text);
   }
 }
 
