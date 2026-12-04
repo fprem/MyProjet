@@ -42,7 +42,7 @@ void main() {
         tester,
         scanned: const LabelResult(name: 'Eutirox', strength: '50 mcg'),
       );
-      await tester.tap(find.text('Scan box'));
+      await tester.tap(find.byTooltip('Scan box'));
       await tester.pumpAndSettle();
 
       await back(tester);
@@ -61,7 +61,7 @@ void main() {
 
     testWidgets('an empty new form closes without asking', (tester) async {
       await pumpAnna(tester);
-      await tester.tap(find.text('Type it in'));
+      await tester.tap(find.byTooltip('Type it in'));
       await tester.pumpAndSettle();
 
       await back(tester);

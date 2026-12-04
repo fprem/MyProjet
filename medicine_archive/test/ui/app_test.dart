@@ -83,7 +83,7 @@ void main() {
       await pumpApp(tester, scanner: scanner);
       await openProfile(tester, 'Anna');
 
-      await tester.tap(find.text('Scan box'));
+      await tester.tap(find.byTooltip('Scan box'));
       await tester.pumpAndSettle();
 
       expect(scanner.scanned, ['/tmp/photo.jpg']);
@@ -106,7 +106,7 @@ void main() {
       final scanner = FakeScanner(const LabelResult.empty());
       await pumpApp(tester, scanner: scanner, takePhoto: () async => null);
       await openProfile(tester, 'Anna');
-      await tester.tap(find.text('Scan box'));
+      await tester.tap(find.byTooltip('Scan box'));
       await tester.pumpAndSettle();
       expect(scanner.scanned, isEmpty);
       expect(find.text('No medicines yet'), findsOneWidget);
@@ -115,7 +115,7 @@ void main() {
     testWidgets('falls back to typing when the label cannot be read', (tester) async {
       await pumpApp(tester, scanner: FakeScanner(const LabelResult.empty(), fail: true));
       await openProfile(tester, 'Anna');
-      await tester.tap(find.text('Scan box'));
+      await tester.tap(find.byTooltip('Scan box'));
       await tester.pumpAndSettle();
       expect(find.text("Couldn't read the label. Please type it in."), findsOneWidget);
       expect(find.text('Save'), findsOneWidget);
@@ -124,7 +124,7 @@ void main() {
     testWidgets('adds a medicine by hand', (tester) async {
       await pumpApp(tester);
       await openProfile(tester, 'Anna');
-      await tester.tap(find.text('Type it in'));
+      await tester.tap(find.byTooltip('Type it in'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Aspirina');
       await tester.enterText(find.widgetWithText(TextField, 'Quantity (optional)'), '10');
@@ -138,7 +138,7 @@ void main() {
     testWidgets('Save is disabled while the name is empty', (tester) async {
       await pumpApp(tester);
       await openProfile(tester, 'Anna');
-      await tester.tap(find.text('Type it in'));
+      await tester.tap(find.byTooltip('Type it in'));
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Save');
       expect(tester.widget<FilledButton>(save).onPressed, isNull);
@@ -175,7 +175,7 @@ void main() {
       );
       await pumpApp(tester, scanner: scanner);
       await openProfile(tester, 'Anna');
-      await tester.tap(find.text('Scan box'));
+      await tester.tap(find.byTooltip('Scan box'));
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(TextField, '0,5 mg'), findsOneWidget);
@@ -190,7 +190,7 @@ void main() {
     testWidgets('the strength can be typed in or corrected', (tester) async {
       await pumpApp(tester);
       await openProfile(tester, 'Anna');
-      await tester.tap(find.text('Type it in'));
+      await tester.tap(find.byTooltip('Type it in'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Delorazepam');
       await tester.enterText(find.widgetWithText(TextField, 'Strength (optional)'), '1 mg');
@@ -228,7 +228,7 @@ void main() {
     testWidgets('saves a medicine typed with only its name', (tester) async {
       await pumpApp(tester);
       await openProfile(tester, 'Anna');
-      await tester.tap(find.text('Type it in'));
+      await tester.tap(find.byTooltip('Type it in'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Delorazepam');
       await tester.pump();
@@ -245,7 +245,7 @@ void main() {
     testWidgets('saves a scan where only the name was read', (tester) async {
       await pumpApp(tester, scanner: FakeScanner(const LabelResult(name: 'Delorazepam')));
       await openProfile(tester, 'Anna');
-      await tester.tap(find.text('Scan box'));
+      await tester.tap(find.byTooltip('Scan box'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();

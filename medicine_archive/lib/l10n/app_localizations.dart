@@ -353,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @noMedicinesMessage.
   ///
   /// In en, this message translates to:
-  /// **'Tap Scan box to read a medicine box. Only what you check and save is kept, encrypted on this phone.'**
+  /// **'Tap the scan button below to read a medicine box. Only what you check and save is kept, encrypted on this phone.'**
   String get noMedicinesMessage;
 
   /// No description provided for @readingLabel.

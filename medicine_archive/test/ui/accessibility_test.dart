@@ -95,7 +95,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Anna'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Scan box'));
+        await tester.tap(find.byTooltip('Scan box'));
         await tester.pumpAndSettle();
         await meetsAll(tester);
         handle.dispose();
@@ -112,7 +112,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Anna'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Scan box'));
+        await tester.tap(find.byTooltip('Scan box'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Keep the box photo'));
         await tester.pumpAndSettle();
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Anna'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Scan box'));
+    await tester.tap(find.byTooltip('Scan box'));
     await tester.pump();
 
     expect(
@@ -157,7 +157,7 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.text('Anna'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Type it in'));
+    await tester.tap(find.byTooltip('Type it in'));
     await tester.pumpAndSettle();
     // Only the name is required; strength and quantity are optional.
     expect(find.text('Required'), findsOneWidget);

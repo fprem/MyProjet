@@ -77,7 +77,7 @@ void main() {
     await pumpApp(tester, scanner: scanner);
     await tester.tap(find.text('Anna'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Scan box'));
+    await tester.tap(find.byTooltip('Scan box'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(ScanFrame), findsOneWidget);
     scanner.completer.complete(const ScanResult(LabelResult.empty()));

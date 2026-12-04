@@ -42,7 +42,7 @@
   "noArchivedTitle": "Nessun farmaco archiviato",
   "noArchivedMessage": "Quando qualcuno smette di prendere un farmaco, tocca Archivia e il farmaco finisce qui.",
   "noMedicinesTitle": "Ancora nessun farmaco",
-  "noMedicinesMessage": "Tocca Scansiona scatola per leggere la confezione. Viene tenuto solo quello che controlli e salvi, cifrato su questo telefono.",
+  "noMedicinesMessage": "Tocca il pulsante di scansione in basso per leggere la confezione. Viene tenuto solo quello che controlli e salvi, cifrato su questo telefono.",
   "readingLabel": "Lettura dell'etichetta…",
   "happensOnPhone": "Avviene sul tuo telefono.",
   "moveTo": "Sposta in {group}",

@@ -172,7 +172,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noMedicinesMessage =>
-      'Tocca Scansiona scatola per leggere la confezione. Viene tenuto solo quello che controlli e salvi, cifrato su questo telefono.';
+      'Tocca il pulsante di scansione in basso per leggere la confezione. Viene tenuto solo quello che controlli e salvi, cifrato su questo telefono.';
 
   @override
   String get readingLabel => 'Lettura dell\'etichetta…';

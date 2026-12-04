@@ -129,7 +129,7 @@
   "noArchivedTitle": "No archived medicines",
   "noArchivedMessage": "When someone stops taking a medicine, tap Archive on it and it moves here.",
   "noMedicinesTitle": "No medicines yet",
-  "noMedicinesMessage": "Tap Scan box to read a medicine box. Only what you check and save is kept, encrypted on this phone.",
+  "noMedicinesMessage": "Tap the scan button below to read a medicine box. Only what you check and save is kept, encrypted on this phone.",
   "readingLabel": "Reading the label…",
   "happensOnPhone": "This happens on your phone.",
   "moveTo": "Move to {group}",

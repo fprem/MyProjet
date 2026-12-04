@@ -17,11 +17,9 @@ import 'medicine_form_screen.dart';
 /// A tab gets a search field once it has more medicines than this.
 const searchFrom = 8;
 
-/// Tighter than the theme's, so both buttons fit side by side on most phones.
-const _fabPadding = EdgeInsetsDirectional.symmetric(horizontal: 20);
-
-/// Room under the list so the last card can scroll clear of the buttons.
-const _bottomRoom = 176.0;
+/// Room under the list, on top of the button bar's own height (the list
+/// runs under the bar), so the last card scrolls clear of the buttons.
+const _bottomRoom = 24.0;
 
 /// One person's medicines, with Scan box as the main action.
 class ProfileScreen extends StatefulWidget {
@@ -426,35 +424,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: _reading
+      extendBody: true,
+      bottomNavigationBar: _reading
           ? null
-          : Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              // Side by side, or one above the other when the text is large.
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  FloatingActionButton.extended(
-                    heroTag: null,
-                    extendedPadding: _fabPadding,
-                    onPressed: _scan,
-                    icon: const Icon(Icons.document_scanner_outlined),
-                    label: Text(l10n.scanBox),
+          : _ActionBar(
+              scan: _ActionButton(
+                onPressed: _scan,
+                icon: Icons.document_scanner_outlined,
+                name: l10n.scanBox,
+                joined: _Joined.left,
+              ),
+              typeIn: _ActionButton(
+                onPressed: () => _openForm(title: l10n.addMedicine),
+                icon: Icons.edit_outlined,
+                name: l10n.typeItIn,
+                joined: _Joined.right,
+              ),
+              doctor: _ActionButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => DoctorScreen(repository: _repo, profile: widget.profile),
                   ),
-                  FloatingActionButton.extended(
-                    heroTag: null,
-                    extendedPadding: _fabPadding,
-                    backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-                    foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
-                    onPressed: () => _openForm(title: l10n.addMedicine),
-                    icon: const Icon(Icons.edit_outlined),
-                    label: Text(l10n.typeItIn),
-                  ),
-                ],
+                ),
+                icon: Icons.medical_information_outlined,
+                name: l10n.showDoctor,
+                outlined: true,
               ),
             ),
       body: CustomScrollView(
@@ -483,22 +478,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 final searching = all.length > searchFrom;
                 return SliverMainAxisGroup(
                   slivers: [
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                        child: FilledButton.tonalIcon(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  DoctorScreen(repository: _repo, profile: widget.profile),
-                            ),
-                          ),
-                          icon: const Icon(Icons.medical_information_outlined),
-                          label: Text(l10n.showDoctor),
-                        ),
-                      ),
-                    ),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -574,6 +553,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 );
               },
             ),
+          // The list runs under the button bar: room for it at the end.
+          SliverToBoxAdapter(
+            child: Builder(
+              builder: (context) => SizedBox(height: MediaQuery.paddingOf(context).bottom),
+            ),
+          ),
         ],
       ),
     );
@@ -779,6 +764,102 @@ class _Reading extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The bar fixed at the bottom of a profile: a compact, centred row of icon
+/// buttons. Scan box and Type it in (the two ways to add a medicine) are
+/// joined; Show the doctor stands apart. Icons only, so the bar is the same
+/// size in every language and at every text size; each button keeps its
+/// name as a tooltip and for screen readers.
+class _ActionBar extends StatelessWidget {
+  const _ActionBar({required this.scan, required this.typeIn, required this.doctor});
+  final Widget scan;
+  final Widget typeIn;
+  final Widget doctor;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      key: const ValueKey('action-bar'),
+      // No line or band: the list fades out under the buttons.
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, 0.45],
+          colors: [scheme.surface.withValues(alpha: 0), scheme.surface],
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [scan, const SizedBox(width: 2), typeIn, const SizedBox(width: 12), doctor],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Which side of a joined pair a button is on.
+enum _Joined { left, right }
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.onPressed,
+    required this.icon,
+    required this.name,
+    this.joined,
+    this.outlined = false,
+  });
+  final VoidCallback onPressed;
+  final IconData icon;
+  final String name;
+  final _Joined? joined;
+  final bool outlined;
+
+  static const _size = Size(72, 48);
+
+  @override
+  Widget build(BuildContext context) {
+    const round = Radius.circular(24), tight = Radius.circular(6);
+    final shape = RoundedRectangleBorder(
+      borderRadius: switch (joined) {
+        _Joined.left => const BorderRadius.horizontal(left: round, right: tight),
+        _Joined.right => const BorderRadius.horizontal(left: tight, right: round),
+        null => const BorderRadius.all(round),
+      },
+    );
+    final child = Icon(icon, semanticLabel: name);
+    final scheme = Theme.of(context).colorScheme;
+    final Widget button = outlined
+        ? OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              fixedSize: _size,
+              minimumSize: _size,
+              padding: EdgeInsets.zero,
+              shape: shape,
+              side: BorderSide(color: scheme.primary, width: 2),
+            ),
+            onPressed: onPressed,
+            child: child,
+          )
+        : FilledButton(
+            style: FilledButton.styleFrom(
+              fixedSize: _size,
+              minimumSize: _size,
+              padding: EdgeInsets.zero,
+              shape: shape,
+            ),
+            onPressed: onPressed,
+            child: child,
+          );
+    return Tooltip(message: name, excludeFromSemantics: true, child: button);
   }
 }
 

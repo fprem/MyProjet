@@ -88,20 +88,20 @@ void main() {
   }
 
   Future<void> openDoctor(WidgetTester tester, {String label = 'Show the doctor'}) async {
-    await tester.tap(find.text(label));
+    await tester.tap(find.byTooltip(label));
     await tester.pumpAndSettle();
   }
 
   Finder page() => find.byKey(const ValueKey('doctor-page'));
   Finder onPage(String text) => find.descendant(of: page(), matching: find.text(text));
 
-  testWidgets('a profile has a labelled Show the doctor button', (tester) async {
+  testWidgets('a profile has a Show the doctor button in the footer', (tester) async {
     await addDay();
     await pumpAnna(tester);
     expect(
-      find.ancestor(
-        of: find.text('Show the doctor'),
-        matching: find.byWidgetPredicate((w) => w is FilledButton),
+      find.descendant(
+        of: find.byKey(const ValueKey('action-bar')),
+        matching: find.byTooltip('Show the doctor'),
       ),
       findsOneWidget,
     );
@@ -154,7 +154,7 @@ void main() {
     await pumpAnna(tester);
     await openDoctor(tester);
     expect(find.descendant(of: page(), matching: find.byIcon(Icons.more_vert)), findsNothing);
-    expect(find.text('Scan box'), findsNothing);
+    expect(find.byTooltip('Scan box'), findsNothing);
     await tester.tap(onPage('Eutirox'));
     await tester.pumpAndSettle();
     expect(find.text('Edit medicine'), findsNothing);
