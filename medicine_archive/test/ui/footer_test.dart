@@ -72,6 +72,23 @@ void main() {
     expect(scan.height, greaterThanOrEqualTo(48));
   });
 
+  testWidgets('the bar has no line or solid band: the list fades out behind it', (tester) async {
+    await addMany(20);
+    await pumpAnna(tester);
+    final box = tester.widget<DecoratedBox>(bar());
+    final decoration = box.decoration as BoxDecoration;
+    expect(decoration.border, isNull);
+    expect(decoration.color, isNull);
+    final fade = decoration.gradient! as LinearGradient;
+    expect(fade.colors.first.a, 0, reason: 'clear at the top');
+    expect(fade.colors.last.a, 1, reason: 'solid behind the buttons');
+    // The list runs under the bar.
+    final scaffold = tester.widget<Scaffold>(
+      find.ancestor(of: bar(), matching: find.byType(Scaffold)),
+    );
+    expect(scaffold.extendBody, isTrue);
+  });
+
   testWidgets('the bar stays put while the list scrolls', (tester) async {
     await addMany(20);
     await pumpAnna(tester);

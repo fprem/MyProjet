@@ -32,9 +32,10 @@ read, and save it under the right profile.
   strength, pack size and its other groups, plus the box photo if it was
   kept. Its ⋮ button holds Edit, Move to…, Archive and, last, Delete. A
   search field appears once a tab has more than 8 medicines. Scan box and
-  "Type it in" (add by hand) sit side by side, equally wide, in a bar fixed
-  at the bottom, so they never cover the list; with very large text they
-  stack.
+  "Type it in" (add by hand) sit side by side, equally wide, fixed at the
+  bottom. There is no line or band: the list scrolls under them and fades
+  out, and ends with enough room that the last card scrolls clear. With
+  very large text they stack.
 - **Backup:** Export backup (menu on the profiles screen) saves every
   profile, medicine, tag and kept photo in one file, encrypted with a
   password you choose (PBKDF2 + AES-256-GCM). Import backup puts it back,

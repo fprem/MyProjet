@@ -17,7 +17,8 @@ import 'medicine_form_screen.dart';
 /// A tab gets a search field once it has more medicines than this.
 const searchFrom = 8;
 
-/// Room under the list, so the last card doesn't sit against the button bar.
+/// Room under the list, on top of the button bar's own height (the list
+/// runs under the bar), so the last card scrolls clear of the buttons.
 const _bottomRoom = 24.0;
 
 /// One person's medicines, with Scan box as the main action.
@@ -423,6 +424,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
+      extendBody: true,
       bottomNavigationBar: _reading
           ? null
           : _ActionBar(
@@ -555,6 +557,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 );
               },
             ),
+          // The list runs under the button bar: room for it at the end.
+          SliverToBoxAdapter(
+            child: Builder(
+              builder: (context) => SizedBox(height: MediaQuery.paddingOf(context).bottom),
+            ),
+          ),
         ],
       ),
     );
@@ -776,14 +784,19 @@ class _ActionBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return DecoratedBox(
       key: const ValueKey('action-bar'),
+      // No line or band: the list fades out under the buttons.
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLowest,
-        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, 0.45],
+          colors: [scheme.surface.withValues(alpha: 0), scheme.surface],
+        ),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
           child: LayoutBuilder(
             builder: (context, constraints) {
               // Each button needs about 150 dp of room per unit of text size.
