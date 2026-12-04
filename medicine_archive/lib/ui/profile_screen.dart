@@ -5,7 +5,6 @@ import 'package:flutter/semantics.dart';
 
 import '../app.dart';
 import '../data/archive_repository.dart';
-import '../data/expiry.dart';
 import '../data/tags.dart';
 import '../l10n/l10n.dart';
 import '../scan/barcode_scan.dart';
@@ -70,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (widget.scanBarcode case final scanBarcode?) {
       final outcome = await scanBarcode(context);
       if (outcome == null || !mounted) return;
-      if (outcome case BarcodeRead(:final aic, :final expires)) {
+      if (outcome case BarcodeRead(:final aic)) {
         setState(() => _reading = true);
         final found = await widget.scanner.lookup(aic);
         if (!mounted) return;
@@ -78,7 +77,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (found.fromCatalog) {
           await _openForm(
             title: context.l10n.checkMedicine,
-            initial: found.label.withExpiry(expires ?? found.label.expires),
+            initial: found.label,
             notice: [context.l10n.fromBarcodeFound(aic)],
           );
           return;
@@ -164,7 +163,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         unit: draft.unit,
         tags: draft.tags,
         photo: draft.keepPhoto ? draft.photo ?? photo : null,
-        expires: draft.expires,
       );
     } else {
       _thumbs.remove(editing.id);
@@ -180,7 +178,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           quantity: draft.quantity,
           unit: draft.unit,
           tags: draft.tags,
-          expires: draft.expires,
         ),
       );
     }
@@ -276,17 +273,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       strength: medicine.strength,
       quantity: medicine.quantity,
       unit: medicine.unit,
-      expires: medicine.expires,
     ),
   );
-
-  /// How close [medicine] is to expiring, when that is worth a warning.
-  static ExpiryStatus? _alertOf(Medicine medicine) =>
-      switch (medicine.expires?.status(DateTime.now())) {
-        ExpiryStatus.soon => ExpiryStatus.soon,
-        ExpiryStatus.expired => ExpiryStatus.expired,
-        _ => null,
-      };
 
   /// One medicine. In a group ([grouped]) it says which other groups it is
   /// in and can be dragged to another group; elsewhere it lists its tags.
@@ -307,7 +295,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (grouped && others.isNotEmpty) l10n.alsoTags(others.join(', ')),
         if (!grouped && medicine.tags.isNotEmpty) medicine.tags.map(l10n.tag).join(', '),
       ],
-      alert: medicine.archived ? null : _alertOf(medicine),
       onTap: () => _edit(medicine),
       onOptions: () => _showOptions(medicine, group),
     );
@@ -489,17 +476,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 final all = _showArchived ? archived : taking;
                 final medicines = _matching(all);
                 final searching = all.length > searchFrom;
-                final expired = taking.where((m) => _alertOf(m) == ExpiryStatus.expired).length;
-                final soon = taking.where((m) => _alertOf(m) == ExpiryStatus.soon).length;
                 return SliverMainAxisGroup(
                   slivers: [
-                    if (expired + soon > 0)
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                          child: _ExpiryBanner(expired: expired, soon: soon),
-                        ),
-                      ),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -594,15 +572,9 @@ class _MedicineCard extends StatelessWidget {
     required this.onTap,
     required this.onOptions,
     this.thumbnail,
-    this.alert,
   });
 
   final Medicine medicine;
-
-  /// Shown under the details, with the date, when the box expires soon or
-  /// has expired. A date further off stays off the card, to keep it calm;
-  /// it is in the form.
-  final ExpiryStatus? alert;
 
   /// Strength, pack size and tags, shown on one line under the name.
   final List<String> details;
@@ -649,23 +621,13 @@ class _MedicineCard extends StatelessWidget {
           medicine.name,
           style: theme.textTheme.titleLarge!.copyWith(color: scheme.onSurface),
         ),
-        subtitle: details.isEmpty && alert == null
+        subtitle: details.isEmpty
             ? null
             : Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (details.isNotEmpty)
-                      Text(
-                        details.join(' · '),
-                        style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
-                      ),
-                    if (alert case final alert?) ...[
-                      const SizedBox(height: 6),
-                      ExpiryTag(alert, date: medicine.expires!.label),
-                    ],
-                  ],
+                child: Text(
+                  details.join(' · '),
+                  style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ),
         trailing: IconButton(
@@ -1048,88 +1010,4 @@ class _Lifted extends StatelessWidget {
     ),
     child: child,
   );
-}
-
-/// "Expires soon" (amber) or "Expired" (red), under a medicine's details.
-class ExpiryTag extends StatelessWidget {
-  const ExpiryTag(this.status, {super.key, required this.date});
-  final ExpiryStatus status;
-
-  /// "03/2027", shown after the words.
-  final String date;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final expired = status == ExpiryStatus.expired;
-    final soon = Brand.sectionColours(MedicineTags.morning, theme.brightness);
-    final (bg, fg) = expired
-        ? (scheme.errorContainer, scheme.onErrorContainer)
-        : (soon.tint, soon.ink);
-    return DecoratedBox(
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 4,
-          children: [
-            Icon(
-              expired ? Icons.error_outline_rounded : Icons.schedule_rounded,
-              size: 16,
-              color: fg,
-            ),
-            Flexible(
-              child: Text(
-                '${expired ? context.l10n.expired : context.l10n.expiresSoon} · $date',
-                style: theme.textTheme.labelLarge?.copyWith(color: fg),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Under a profile's name: how many medicines being taken have expired or
-/// expire soon.
-class _ExpiryBanner extends StatelessWidget {
-  const _ExpiryBanner({required this.expired, required this.soon});
-  final int expired;
-  final int soon;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    Widget line(IconData icon, Color colour, String text) => Row(
-      spacing: 8,
-      children: [
-        Icon(icon, size: 20, color: colour),
-        Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
-      ],
-    );
-    final soonInk = Brand.sectionColours(MedicineTags.morning, theme.brightness).ink;
-    return DecoratedBox(
-      key: const ValueKey('expiry-banner'),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Column(
-          spacing: 6,
-          children: [
-            if (expired > 0)
-              line(Icons.error_outline_rounded, scheme.error, l10n.expiredCount(expired)),
-            if (soon > 0) line(Icons.schedule_rounded, soonInk, l10n.expiringCount(soon)),
-          ],
-        ),
-      ),
-    );
-  }
 }

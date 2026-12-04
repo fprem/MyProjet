@@ -1,5 +1,3 @@
-import '../data/expiry.dart';
-
 /// One line of text read from a photo. [height] is the height of the text in
 /// pixels (taller text is usually the brand name). [top] is how far down the
 /// photo the line sits, when known.
@@ -14,13 +12,7 @@ class LabelLine {
 
 /// What could be read off a medicine box. Any part may be missing.
 class LabelResult {
-  const LabelResult({
-    required this.name,
-    this.strength = '',
-    this.quantity,
-    this.unit = '',
-    this.expires,
-  });
+  const LabelResult({required this.name, this.strength = '', this.quantity, this.unit = ''});
   const LabelResult.empty() : this(name: '');
 
   final String name;
@@ -32,12 +24,6 @@ class LabelResult {
   /// How many are in the pack, with what they are counted in.
   final int? quantity;
   final String unit;
-
-  /// The expiry printed after SCAD., EXP or similar, when found.
-  final Expiry? expires;
-
-  LabelResult withExpiry(Expiry? expires) =>
-      LabelResult(name: name, strength: strength, quantity: quantity, unit: unit, expires: expires);
 
   bool get isEmpty => name.isEmpty && strength.isEmpty && quantity == null;
 }
@@ -97,44 +83,7 @@ class LabelParser {
       strength: strength,
       quantity: quantity,
       unit: unit,
-      expires: findExpiry([for (final l in cleaned) l.text]),
     );
-  }
-
-  // An expiry only counts after a word that says so: boxes carry other
-  // dates too (revision of the leaflet, manufacture).
-  static final _expiryWord = RegExp(
-    r'\b(?:scad(?:enza)?|exp(?:iry|iration)?|use\s+by|usare\s+entro)\b\.?\s*:?\s*',
-    caseSensitive: false,
-  );
-  static final _dayMonthYear = RegExp(r'^(\d{1,2})[/.\- ](\d{1,2})[/.\- ](\d{4}|\d{2})(?!\d)');
-  static final _yearMonth = RegExp(r'^(\d{4})[/.\- ](\d{1,2})(?!\d)');
-  static final _monthYear = RegExp(r'^(\d{1,2})[/.\- ](\d{4}|\d{2})(?!\d)');
-
-  /// The expiry in [lines], or null.
-  static Expiry? findExpiry(List<String> lines) {
-    for (var i = 0; i < lines.length; i++) {
-      for (final word in _expiryWord.allMatches(lines[i])) {
-        final after = lines[i].substring(word.end).trim();
-        final found = _dateAt(after.isEmpty && i + 1 < lines.length ? lines[i + 1].trim() : after);
-        if (found != null) return found;
-      }
-    }
-    return null;
-  }
-
-  static Expiry? _dateAt(String text) {
-    int year(String y) => y.length == 2 ? 2000 + int.parse(y) : int.parse(y);
-    if (_dayMonthYear.firstMatch(text) case final m?) {
-      return Expiry.valid(year(m[3]!), int.parse(m[2]!));
-    }
-    if (_yearMonth.firstMatch(text) case final m?) {
-      return Expiry.valid(int.parse(m[1]!), int.parse(m[2]!));
-    }
-    if (_monthYear.firstMatch(text) case final m?) {
-      return Expiry.valid(year(m[2]!), int.parse(m[1]!));
-    }
-    return null;
   }
 
   static final _bareInteger = RegExp(r'^\d+$');

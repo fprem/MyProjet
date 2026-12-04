@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../scan/aic_code.dart';
-import '../scan/gs1.dart';
 import '../scan/barcode_scan.dart';
 import '../scan/photo_barcode_reader.dart';
 import '../l10n/l10n.dart';
@@ -30,11 +29,10 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen> {
   void _onDetect(BarcodeCapture capture) {
     if (_done) return;
     for (final barcode in capture.barcodes) {
-      final raw = barcode.rawValue ?? '';
-      final aic = AicCode.fromBarcode(raw);
+      final aic = AicCode.fromBarcode(barcode.rawValue ?? '');
       if (aic != null) {
         _done = true;
-        Navigator.pop(context, BarcodeRead(aic, expires: Gs1.expiry(raw)));
+        Navigator.pop(context, BarcodeRead(aic));
         return;
       }
     }

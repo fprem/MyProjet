@@ -41,15 +41,6 @@ void main() {
 
   Finder keepSwitch() => find.widgetWithText(SwitchListTile, 'Keep the box photo');
 
-  // The form is longer than the 800 x 600 test screen.
-  Future<void> scrollToSwitch(WidgetTester tester) => tester.scrollUntilVisible(
-    find.text('Keep the box photo'),
-    200,
-    scrollable: find
-        .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
-        .last,
-  );
-
   testWidgets('the photo is not kept unless the person chooses to', (tester) async {
     final anna = await pumpProfile(
       tester,
@@ -57,9 +48,8 @@ void main() {
     );
     await scan(tester);
 
-    expect(find.text('The photo is deleted when you save, unless you keep it.'), findsOneWidget);
-    await scrollToSwitch(tester);
     expect(tester.widget<SwitchListTile>(keepSwitch()).value, isFalse);
+    expect(find.text('The photo is deleted when you save, unless you keep it.'), findsOneWidget);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -75,7 +65,6 @@ void main() {
     );
     await scan(tester);
 
-    await scrollToSwitch(tester);
     await tester.ensureVisible(keepSwitch());
     await tester.pumpAndSettle();
     await tester.tap(keepSwitch());

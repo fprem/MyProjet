@@ -1,9 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import '../data/expiry.dart';
 import 'aic_code.dart';
-import 'gs1.dart';
 import 'label_parser.dart';
 import 'medicine_catalog.dart';
 
@@ -99,11 +97,10 @@ class PhotoScanner implements MedicineScanner {
       final photo = await file.readAsBytes();
 
       String? aic;
-      Expiry? coded;
       try {
         for (final raw in await barcodes.read(imagePath)) {
-          coded ??= Gs1.expiry(raw);
-          aic ??= AicCode.fromBarcode(raw);
+          aic = AicCode.fromBarcode(raw);
+          if (aic != null) break;
         }
       } catch (_) {
         // An unreadable barcode is not an error: the text is still there.
@@ -122,8 +119,7 @@ class PhotoScanner implements MedicineScanner {
       final known = aic == null ? null : await catalog.lookup(aic);
       if (known == null) {
         if (readError != null) throw readError;
-        final read = parser.parse(lines);
-        return ScanResult(coded == null ? read : read.withExpiry(coded), aic: aic, photo: photo);
+        return ScanResult(parser.parse(lines), aic: aic, photo: photo);
       }
       final read = lines.isEmpty ? const LabelResult.empty() : parser.parse(lines);
       final hasSize = known.quantity != null;
@@ -133,7 +129,6 @@ class PhotoScanner implements MedicineScanner {
           strength: known.strength.isNotEmpty ? known.strength : read.strength,
           quantity: hasSize ? known.quantity : read.quantity,
           unit: hasSize ? known.unit : read.unit,
-          expires: coded ?? read.expires,
         ),
         aic: aic,
         fromCatalog: true,

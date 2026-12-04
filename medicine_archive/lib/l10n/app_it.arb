@@ -144,14 +144,5 @@
   "doctorDate": "Farmaci in uso · {date}",
   "turnSideways": "Ruota in orizzontale",
   "turnUpright": "Ruota in verticale",
-  "notTakingAny": "{name} non prende nessun farmaco.",
-  "expiryField": "Scadenza (facoltativa)",
-  "expiryPickTitle": "Data di scadenza",
-  "expiryNone": "Nessuna data",
-  "previousYear": "Anno precedente",
-  "nextYear": "Anno successivo",
-  "expiresSoon": "Scade a breve",
-  "expired": "Scaduto",
-  "expiringCount": "{count, plural, =1{1 farmaco scade a breve} other{{count} farmaci scadono a breve}}",
-  "expiredCount": "{count, plural, =1{1 farmaco è scaduto} other{{count} farmaci sono scaduti}}"
+  "notTakingAny": "{name} non prende nessun farmaco."
 }

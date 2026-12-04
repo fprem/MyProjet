@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 
 import 'archive_store.dart';
 import 'backup.dart';
-import 'expiry.dart';
 import 'models.dart';
 import 'photo_store.dart';
 import 'tags.dart';
@@ -118,7 +117,6 @@ class ArchiveRepository extends ChangeNotifier {
     String strength = '',
     List<String> tags = const [],
     Uint8List? photo,
-    Expiry? expires,
   }) async {
     if (!_profiles.any((p) => p.id == profileId)) {
       throw ArgumentError.value(profileId, 'profileId', 'No such profile');
@@ -133,7 +131,6 @@ class ArchiveRepository extends ChangeNotifier {
         strength: strength,
         tags: tags,
         hasPhoto: photo != null,
-        expires: expires,
       ),
     );
     if (photo != null) await _photos.write(medicine.id, photo);
@@ -291,7 +288,6 @@ class ArchiveRepository extends ChangeNotifier {
       hasPhoto: m.hasPhoto,
       archived: m.archived,
       tags: MedicineTags.normalize(m.tags),
-      expires: m.expires,
     );
   }
 

@@ -1,5 +1,3 @@
-import 'expiry.dart';
-
 class Profile {
   const Profile({required this.id, required this.name});
 
@@ -23,7 +21,6 @@ class Medicine {
     this.hasPhoto = false,
     this.archived = false,
     this.tags = const [],
-    this.expires,
   });
 
   final String id;
@@ -53,9 +50,6 @@ class Medicine {
   /// person's own tags, as typed. Empty when it has none.
   final List<String> tags;
 
-  /// The month and year printed on the box, or null when unknown.
-  final Expiry? expires;
-
   /// "20 compresse", just "20" when the unit is unknown, or empty when the
   /// quantity is unknown.
   String get quantityLabel {
@@ -65,7 +59,7 @@ class Medicine {
 
   static const _keep = Object();
 
-  /// Pass `quantity: null` or `expires: null` to clear them.
+  /// Pass `quantity: null` to clear the quantity.
   Medicine copyWith({
     String? name,
     Object? quantity = _keep,
@@ -74,7 +68,6 @@ class Medicine {
     bool? hasPhoto,
     bool? archived,
     List<String>? tags,
-    Object? expires = _keep,
   }) => Medicine(
     id: id,
     profileId: profileId,
@@ -85,7 +78,6 @@ class Medicine {
     hasPhoto: hasPhoto ?? this.hasPhoto,
     archived: archived ?? this.archived,
     tags: tags ?? this.tags,
-    expires: identical(expires, _keep) ? this.expires : expires as Expiry?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -98,7 +90,6 @@ class Medicine {
     'hasPhoto': hasPhoto,
     'archived': archived,
     'tags': tags,
-    if (expires != null) 'expires': expires!.toJson(),
   };
 
   factory Medicine.fromJson(Map<String, dynamic> json) => Medicine(
@@ -111,6 +102,5 @@ class Medicine {
     hasPhoto: json['hasPhoto'] as bool? ?? false,
     archived: json['archived'] as bool? ?? false,
     tags: (json['tags'] as List?)?.cast<String>() ?? const [],
-    expires: Expiry.tryParse(json['expires']),
   );
 }

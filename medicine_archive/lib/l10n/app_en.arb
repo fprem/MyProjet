@@ -349,31 +349,5 @@
         "type": "String"
       }
     }
-  },
-  "expiryField": "Expiry (optional)",
-  "@expiryField": {
-    "description": "Form field for the month and year printed on the box after SCAD. or EXP."
-  },
-  "expiryPickTitle": "Expiry date",
-  "expiryNone": "No date",
-  "previousYear": "Previous year",
-  "nextYear": "Next year",
-  "expiresSoon": "Expires soon",
-  "expired": "Expired",
-  "expiringCount": "{count, plural, =1{1 medicine expires soon} other{{count} medicines expire soon}}",
-  "@expiringCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "expiredCount": "{count, plural, =1{1 medicine has expired} other{{count} medicines have expired}}",
-  "@expiredCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   }
 }

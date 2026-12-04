@@ -535,47 +535,4 @@ class AppLocalizationsIt extends AppLocalizations {
   String notTakingAny(String name) {
     return '$name non prende nessun farmaco.';
   }
-
-  @override
-  String get expiryField => 'Scadenza (facoltativa)';
-
-  @override
-  String get expiryPickTitle => 'Data di scadenza';
-
-  @override
-  String get expiryNone => 'Nessuna data';
-
-  @override
-  String get previousYear => 'Anno precedente';
-
-  @override
-  String get nextYear => 'Anno successivo';
-
-  @override
-  String get expiresSoon => 'Scade a breve';
-
-  @override
-  String get expired => 'Scaduto';
-
-  @override
-  String expiringCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count farmaci scadono a breve',
-      one: '1 farmaco scade a breve',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String expiredCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count farmaci sono scaduti',
-      one: '1 farmaco è scaduto',
-    );
-    return '$_temp0';
-  }
 }

@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'brand.dart';
-import 'expiry_picker.dart';
 
-import '../data/expiry.dart';
 import '../data/tags.dart';
 import '../l10n/l10n.dart';
 import '../scan/label_parser.dart';
@@ -19,7 +17,6 @@ class MedicineDraft {
     this.keepPhoto = false,
     this.photo,
     this.tags = const [],
-    this.expires,
   });
   final String name;
   final int? quantity;
@@ -35,9 +32,6 @@ class MedicineDraft {
 
   /// The tags picked: fixed ones first, then the person's own.
   final List<String> tags;
-
-  /// The month and year on the box, or null.
-  final Expiry? expires;
 }
 
 /// Lets the person check or type a medicine's name and quantity. Pops with a
@@ -89,7 +83,6 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
   late final _quantity = TextEditingController(text: widget.initial.quantity?.toString() ?? '');
   late final _unit = TextEditingController(text: widget.initial.unit);
   late final _strength = TextEditingController(text: widget.initial.strength);
-  late Expiry? _expires = widget.initial.expires;
   late bool _keepPhoto = widget.keepPhoto;
   late Uint8List? _photo = widget.photo;
   late final Set<String> _tags = {...widget.tags};
@@ -112,12 +105,6 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
       _tags.add(known ?? typed);
       _newTag.clear();
     });
-  }
-
-  Future<void> _pickExpiry() async {
-    final picked = await pickExpiry(context, _expires);
-    if (picked == null || !mounted) return;
-    setState(() => _expires = picked.$1);
   }
 
   Future<void> _takePhoto() async {
@@ -148,7 +135,6 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
       _strength.text != widget.initial.strength ||
       _quantity.text != (widget.initial.quantity?.toString() ?? '') ||
       _unit.text != widget.initial.unit ||
-      _expires != widget.initial.expires ||
       !_sameTags ||
       !identical(_photo, widget.photo) ||
       (_photo != null && _keepPhoto != widget.keepPhoto);
@@ -194,7 +180,6 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
         keepPhoto: _photo != null && _keepPhoto,
         photo: _photo,
         tags: MedicineTags.normalize(_tags),
-        expires: _expires,
       ),
     );
   }
@@ -317,19 +302,6 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 16),
-            InkWell(
-              onTap: _pickExpiry,
-              borderRadius: BorderRadius.circular(12),
-              child: InputDecorator(
-                isEmpty: _expires == null,
-                decoration: InputDecoration(
-                  labelText: l10n.expiryField,
-                  suffixIcon: const Icon(Icons.event_outlined),
-                ),
-                child: Text(_expires?.label ?? '', style: theme.textTheme.titleMedium),
-              ),
             ),
             if (_photo == null && widget.addPhoto != null) ...[
               const SizedBox(height: 20),
