@@ -46,9 +46,9 @@ void main() {
       await tester.tap(find.text('Anna'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Scansiona scatola'), findsOneWidget);
+      expect(find.byTooltip('Scansiona scatola'), findsOneWidget);
       expect(find.text('In uso (2)'), findsOneWidget);
-      expect(find.text('Scrivi a mano'), findsOneWidget);
+      expect(find.byTooltip('Scrivi a mano'), findsOneWidget);
       expect(find.text('Mattina'), findsOneWidget);
       // The buttons now sit in a bar under the list, so scroll to the end.
       await tester.scrollUntilVisible(find.text('Sera'), 200);
@@ -68,7 +68,7 @@ void main() {
       await pumpApp(tester, locale: const Locale('it'));
       await tester.tap(find.text('Anna'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Scansiona scatola'));
+      await tester.tap(find.byTooltip('Scansiona scatola'));
       await tester.pumpAndSettle();
 
       expect(find.text('Controlla il farmaco'), findsOneWidget);

@@ -27,7 +27,7 @@ void main() {
   }
 
   Future<void> scan(WidgetTester tester) async {
-    await tester.tap(find.text('Scan box'));
+    await tester.tap(find.byTooltip('Scan box'));
     await tester.pumpAndSettle();
   }
 

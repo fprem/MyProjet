@@ -252,23 +252,24 @@ void main() {
   });
 
   group('adding by hand', () {
-    testWidgets('is a labelled button next to Scan box', (tester) async {
+    testWidgets('is a named button next to Scan box', (tester) async {
       await pumpAnna(tester);
       expect(find.byTooltip('Add by hand'), findsNothing);
-      expect(find.text('Scan box'), findsOneWidget);
-      await tester.tap(find.text('Type it in'));
+      expect(find.byTooltip('Scan box'), findsOneWidget);
+      await tester.tap(find.byTooltip('Type it in'));
       await tester.pumpAndSettle();
       expect(find.text('Add medicine'), findsOneWidget);
     });
 
-    testWidgets('both buttons fit in Italian at 200% text on a small phone', (tester) async {
+    testWidgets('the footer fits in Italian at 200% text on a small phone', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await repo.addMedicine(anna.id, name: 'Eutirox');
       await pumpAnna(tester, locale: const Locale('it'), size: const Size(360, 740));
       expect(tester.takeException(), isNull);
-      expect(find.text('Scansiona scatola'), findsOneWidget);
-      expect(find.text('Scrivi a mano'), findsOneWidget);
+      expect(find.byTooltip('Scansiona scatola'), findsOneWidget);
+      expect(find.byTooltip('Scrivi a mano'), findsOneWidget);
+      expect(find.byTooltip('Mostra al medico'), findsOneWidget);
     });
   });
 }
