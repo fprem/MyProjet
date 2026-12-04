@@ -967,6 +967,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} is not taking any medicines.'**
   String notTakingAny(String name);
+
+  /// Form section: what the app needs to warn before a box runs out.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low'**
+  String get runningLow;
+
+  /// No description provided for @perDoseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Each time you take'**
+  String get perDoseLabel;
+
+  /// No description provided for @fewerPerDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer each time'**
+  String get fewerPerDose;
+
+  /// No description provided for @morePerDose.
+  ///
+  /// In en, this message translates to:
+  /// **'More each time'**
+  String get morePerDose;
+
+  /// No description provided for @openedOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Box opened on'**
+  String get openedOnLabel;
+
+  /// No description provided for @openedOnNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get openedOnNotSet;
+
+  /// No description provided for @spareBoxesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Boxes at home, besides the open one'**
+  String get spareBoxesLabel;
+
+  /// No description provided for @fewerBoxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer boxes'**
+  String get fewerBoxes;
+
+  /// No description provided for @moreBoxes.
+  ///
+  /// In en, this message translates to:
+  /// **'More boxes'**
+  String get moreBoxes;
+
+  /// No description provided for @lastsUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Lasts until {date}. A warning comes a week before.'**
+  String lastsUntil(String date);
+
+  /// No description provided for @supplyNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the quantity and when you take it, and the app warns you before the box runs out.'**
+  String get supplyNeeds;
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Runs out tomorrow} other{About {days} days left}}'**
+  String daysLeft(int days);
+
+  /// No description provided for @probablyFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably finished'**
+  String get probablyFinished;
+
+  /// No description provided for @runsOutIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{{name} runs out tomorrow} other{{name} runs out in about {days} days}}'**
+  String runsOutIn(String name, int days);
+
+  /// No description provided for @isProbablyFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is probably finished'**
+  String isProbablyFinished(String name);
+
+  /// No description provided for @newBoxToday.
+  ///
+  /// In en, this message translates to:
+  /// **'I opened a new box today'**
+  String get newBoxToday;
+
+  /// No description provided for @newBoxNoted.
+  ///
+  /// In en, this message translates to:
+  /// **'New box noted for {name}'**
+  String newBoxNoted(String name);
 }
 
 class _AppLocalizationsDelegate

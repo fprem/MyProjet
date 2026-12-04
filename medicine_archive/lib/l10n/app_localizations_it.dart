@@ -535,4 +535,78 @@ class AppLocalizationsIt extends AppLocalizations {
   String notTakingAny(String name) {
     return '$name non prende nessun farmaco.';
   }
+
+  @override
+  String get runningLow => 'Scorte';
+
+  @override
+  String get perDoseLabel => 'Ogni volta ne prendi';
+
+  @override
+  String get fewerPerDose => 'Meno ogni volta';
+
+  @override
+  String get morePerDose => 'Di più ogni volta';
+
+  @override
+  String get openedOnLabel => 'Scatola aperta il';
+
+  @override
+  String get openedOnNotSet => 'Non indicata';
+
+  @override
+  String get spareBoxesLabel => 'Scatole a casa, oltre a quella aperta';
+
+  @override
+  String get fewerBoxes => 'Meno scatole';
+
+  @override
+  String get moreBoxes => 'Più scatole';
+
+  @override
+  String lastsUntil(String date) {
+    return 'Dura fino al $date. Un avviso arriva una settimana prima.';
+  }
+
+  @override
+  String get supplyNeeds =>
+      'Indica la quantità e quando lo prendi: l\'app ti avvisa prima che la scatola finisca.';
+
+  @override
+  String daysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Finisce tra circa $days giorni',
+      one: 'Finisce domani',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get probablyFinished => 'Probabilmente finito';
+
+  @override
+  String runsOutIn(String name, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$name finisce tra circa $days giorni',
+      one: '$name finisce domani',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String isProbablyFinished(String name) {
+    return '$name è probabilmente finito';
+  }
+
+  @override
+  String get newBoxToday => 'Ho aperto una scatola nuova oggi';
+
+  @override
+  String newBoxNoted(String name) {
+    return 'Scatola nuova segnata per $name';
+  }
 }

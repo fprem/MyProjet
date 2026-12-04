@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 
 import '../app.dart';
 import '../data/archive_repository.dart';
+import '../data/supply.dart';
 import '../data/tags.dart';
 import '../l10n/l10n.dart';
 import '../scan/barcode_scan.dart';
@@ -149,6 +150,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           addPhoto: _addPhoto,
           tags: editing?.tags ?? const [],
           knownTags: _repo.customTagsOf(widget.profile.id),
+          perDose: editing?.perDose ?? 1,
+          openedOn: editing?.openedOn,
+          spareBoxes: editing?.spareBoxes ?? 0,
         ),
       ),
     );
@@ -163,6 +167,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         unit: draft.unit,
         tags: draft.tags,
         photo: draft.keepPhoto ? draft.photo ?? photo : null,
+        perDose: draft.perDose,
+        openedOn: draft.openedOn,
+        spareBoxes: draft.spareBoxes,
       );
     } else {
       _thumbs.remove(editing.id);
@@ -178,6 +185,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           quantity: draft.quantity,
           unit: draft.unit,
           tags: draft.tags,
+          perDose: draft.perDose,
+          openedOn: draft.openedOn,
+          spareBoxes: draft.spareBoxes,
         ),
       );
     }
@@ -191,6 +201,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (await confirmDelete(context, context.l10n.deleteMedicineQuestion(medicine.name))) {
       await _repo.deleteMedicine(medicine.id);
     }
+  }
+
+  /// Restarts the running-low count from a box opened today.
+  Future<void> _newBox(Medicine medicine) async {
+    await _repo.updateMedicine(medicine.withNewBox(DateTime.now()));
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.newBoxNoted(medicine.name)),
+        action: SnackBarAction(
+          label: context.l10n.undo,
+          onPressed: () => _repo.updateMedicine(medicine),
+        ),
+      ),
+    );
   }
 
   Future<void> _setArchived(Medicine medicine, bool archived) async {
@@ -247,6 +273,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (!mounted || choice == null) return;
     switch (choice) {
+      case _Option.newBox:
+        await _newBox(medicine);
       case _Option.edit:
         await _edit(medicine);
       case _Option.move:
@@ -276,6 +304,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ),
   );
 
+  /// Days left when [medicine]'s box is in its last week (0 or less once it
+  /// should be finished), or null when there is nothing to warn about.
+  static int? _alertOf(Medicine medicine) {
+    final supply = Supply.of(medicine);
+    if (supply == null) return null;
+    final now = DateTime.now();
+    return supply.status(now) == SupplyStatus.fine ? null : supply.daysLeft(now);
+  }
+
   /// One medicine. In a group ([grouped]) it says which other groups it is
   /// in and can be dragged to another group; elsewhere it lists its tags.
   Widget _card(Medicine medicine, {String? group, bool grouped = false}) {
@@ -295,6 +332,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (grouped && others.isNotEmpty) l10n.alsoTags(others.join(', ')),
         if (!grouped && medicine.tags.isNotEmpty) medicine.tags.map(l10n.tag).join(', '),
       ],
+      alert: medicine.archived ? null : _alertOf(medicine),
       onTap: () => _edit(medicine),
       onOptions: () => _showOptions(medicine, group),
     );
@@ -476,8 +514,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 final all = _showArchived ? archived : taking;
                 final medicines = _matching(all);
                 final searching = all.length > searchFrom;
+                final alerts = [
+                  for (final m in taking)
+                    if (_alertOf(m) case final days?) (m.name, days),
+                ]..sort((a, b) => a.$2.compareTo(b.$2));
                 return SliverMainAxisGroup(
                   slivers: [
+                    if (alerts.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          child: _SupplyBanner(alerts: alerts),
+                        ),
+                      ),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -572,9 +621,13 @@ class _MedicineCard extends StatelessWidget {
     required this.onTap,
     required this.onOptions,
     this.thumbnail,
+    this.alert,
   });
 
   final Medicine medicine;
+
+  /// Days left when the box is in its last week (0 or less: finished).
+  final int? alert;
 
   /// Strength, pack size and tags, shown on one line under the name.
   final List<String> details;
@@ -621,13 +674,23 @@ class _MedicineCard extends StatelessWidget {
           medicine.name,
           style: theme.textTheme.titleLarge!.copyWith(color: scheme.onSurface),
         ),
-        subtitle: details.isEmpty
+        subtitle: details.isEmpty && alert == null
             ? null
             : Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  details.join(' · '),
-                  style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (details.isNotEmpty)
+                      Text(
+                        details.join(' · '),
+                        style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                    if (alert case final days?) ...[
+                      const SizedBox(height: 6),
+                      _SupplyTag(daysLeft: days),
+                    ],
+                  ],
                 ),
               ),
         trailing: IconButton(
@@ -640,7 +703,7 @@ class _MedicineCard extends StatelessWidget {
   }
 }
 
-enum _Option { edit, move, archive, delete }
+enum _Option { newBox, edit, move, archive, delete }
 
 /// What can be done with one medicine. Delete is last and set apart, so it
 /// is not hit by accident.
@@ -666,6 +729,12 @@ class _OptionsSheet extends StatelessWidget {
                 child: Text(medicine.name, style: Theme.of(context).textTheme.titleLarge),
               ),
             ),
+            if (!medicine.archived)
+              ListTile(
+                leading: const Icon(Icons.inventory_outlined),
+                title: Text(l10n.newBoxToday),
+                onTap: () => pick(_Option.newBox),
+              ),
             ListTile(
               leading: const Icon(Icons.edit_outlined),
               title: Text(l10n.edit),
@@ -1010,4 +1079,86 @@ class _Lifted extends StatelessWidget {
     ),
     child: child,
   );
+}
+
+/// Amber "About 5 days left", or red "Probably finished", under a
+/// medicine's details.
+class _SupplyTag extends StatelessWidget {
+  const _SupplyTag({required this.daysLeft});
+  final int daysLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final out = daysLeft <= 0;
+    final low = Brand.sectionColours(MedicineTags.morning, theme.brightness);
+    final (bg, fg) = out ? (scheme.errorContainer, scheme.onErrorContainer) : (low.tint, low.ink);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            Icon(out ? Icons.error_outline_rounded : Icons.schedule_rounded, size: 16, color: fg),
+            Flexible(
+              child: Text(
+                out ? context.l10n.probablyFinished : context.l10n.daysLeft(daysLeft),
+                style: theme.textTheme.labelLarge?.copyWith(color: fg),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Under a profile's name: each medicine whose box is in its last week or
+/// should be finished, soonest first.
+class _SupplyBanner extends StatelessWidget {
+  const _SupplyBanner({required this.alerts});
+  final List<(String, int)> alerts;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final lowInk = Brand.sectionColours(MedicineTags.morning, theme.brightness).ink;
+    return DecoratedBox(
+      key: const ValueKey('supply-banner'),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Column(
+          spacing: 6,
+          children: [
+            for (final (name, days) in alerts)
+              Row(
+                spacing: 8,
+                children: [
+                  Icon(
+                    days <= 0 ? Icons.error_outline_rounded : Icons.schedule_rounded,
+                    size: 20,
+                    color: days <= 0 ? scheme.error : lowInk,
+                  ),
+                  Expanded(
+                    child: Text(
+                      days <= 0 ? l10n.isProbablyFinished(name) : l10n.runsOutIn(name, days),
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
