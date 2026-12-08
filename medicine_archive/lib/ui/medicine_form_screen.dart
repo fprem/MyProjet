@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
 import 'brand.dart';
 
+import '../data/models.dart';
+import '../data/supply.dart';
 import '../data/tags.dart';
 import '../l10n/l10n.dart';
 import '../scan/label_parser.dart';
@@ -17,6 +20,9 @@ class MedicineDraft {
     this.keepPhoto = false,
     this.photo,
     this.tags = const [],
+    this.perDose = 1,
+    this.openedOn,
+    this.spareBoxes = 0,
   });
   final String name;
   final int? quantity;
@@ -32,6 +38,12 @@ class MedicineDraft {
 
   /// The tags picked: fixed ones first, then the person's own.
   final List<String> tags;
+
+  /// For the running-low count: how many each time, the day the open box
+  /// was started, and unopened boxes at home.
+  final double perDose;
+  final DateTime? openedOn;
+  final int spareBoxes;
 }
 
 /// Lets the person check or type a medicine's name and quantity. Pops with a
@@ -48,6 +60,9 @@ class MedicineFormScreen extends StatefulWidget {
     this.tags = const [],
     this.knownTags = const [],
     this.editing = false,
+    this.perDose = 1,
+    this.openedOn,
+    this.spareBoxes = 0,
   });
 
   final String title;
@@ -74,6 +89,12 @@ class MedicineFormScreen extends StatefulWidget {
   /// The person's own tags already used in this profile, offered as chips.
   final List<String> knownTags;
 
+  /// The running-low settings the form opens with. A new medicine is
+  /// counted from today.
+  final double perDose;
+  final DateTime? openedOn;
+  final int spareBoxes;
+
   @override
   State<MedicineFormScreen> createState() => _MedicineFormScreenState();
 }
@@ -83,7 +104,16 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
   late final _quantity = TextEditingController(text: widget.initial.quantity?.toString() ?? '');
   late final _unit = TextEditingController(text: widget.initial.unit);
   late final _strength = TextEditingController(text: widget.initial.strength);
+  late double _perDose = widget.perDose;
+  late DateTime? _openedOn = widget.editing ? widget.openedOn : (widget.openedOn ?? _today);
+  late int _spare = widget.spareBoxes;
   late bool _keepPhoto = widget.keepPhoto;
+
+  static DateTime get _today {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
   late Uint8List? _photo = widget.photo;
   late final Set<String> _tags = {...widget.tags};
   late final List<String> _custom = MedicineTags.normalize([
@@ -107,6 +137,16 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
     });
   }
 
+  Future<void> _pickOpenedOn() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _openedOn ?? _today,
+      firstDate: DateTime(_today.year - 2),
+      lastDate: _today,
+    );
+    if (picked != null && mounted) setState(() => _openedOn = picked);
+  }
+
   Future<void> _takePhoto() async {
     final photo = await widget.addPhoto!();
     if (photo == null || !mounted) return;
@@ -126,6 +166,21 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
     super.dispose();
   }
 
+  /// The count as it stands in the form, or null.
+  Supply? get _supply => Supply.of(
+    Medicine(
+      id: '',
+      profileId: '',
+      name: '',
+      quantity: _parsedQuantity,
+      unit: _unit.text,
+      tags: _tags.toList(),
+      perDose: _perDose,
+      openedOn: _openedOn,
+      spareBoxes: _spare,
+    ),
+  );
+
   int? get _parsedQuantity => int.tryParse(_quantity.text.trim());
 
   bool get _canSave => _name.text.trim().isNotEmpty;
@@ -135,6 +190,10 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
       _strength.text != widget.initial.strength ||
       _quantity.text != (widget.initial.quantity?.toString() ?? '') ||
       _unit.text != widget.initial.unit ||
+      (widget.editing &&
+          (_perDose != widget.perDose ||
+              _openedOn != widget.openedOn ||
+              _spare != widget.spareBoxes)) ||
       !_sameTags ||
       !identical(_photo, widget.photo) ||
       (_photo != null && _keepPhoto != widget.keepPhoto);
@@ -180,6 +239,9 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
         keepPhoto: _photo != null && _keepPhoto,
         photo: _photo,
         tags: MedicineTags.normalize(_tags),
+        perDose: _perDose,
+        openedOn: _openedOn,
+        spareBoxes: _spare,
       ),
     );
   }
@@ -189,6 +251,7 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
     return PopScope(
       canPop: !_wouldLoseWork,
       onPopInvokedWithResult: (didPop, _) {
@@ -395,6 +458,52 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 24),
+            _Label(l10n.runningLow),
+            _Stepper(
+              label: l10n.perDoseLabel,
+              value: NumberFormat.decimalPattern(locale).format(_perDose),
+              fewer: l10n.fewerPerDose,
+              more: l10n.morePerDose,
+              onFewer: _perDose > 0.5 ? () => setState(() => _perDose -= 0.5) : null,
+              onMore: _perDose < 20 ? () => setState(() => _perDose += 0.5) : null,
+            ),
+            const SizedBox(height: 12),
+            InkWell(
+              onTap: _pickOpenedOn,
+              borderRadius: BorderRadius.circular(12),
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l10n.openedOnLabel,
+                  suffixIcon: const Icon(Icons.event_outlined),
+                ),
+                child: Text(switch (_openedOn) {
+                  final d? => DateFormat.yMMMMd(locale).format(d),
+                  null => l10n.openedOnNotSet,
+                }, style: theme.textTheme.titleMedium),
+              ),
+            ),
+            const SizedBox(height: 12),
+            _Stepper(
+              label: l10n.spareBoxesLabel,
+              value: '$_spare',
+              fewer: l10n.fewerBoxes,
+              more: l10n.moreBoxes,
+              onFewer: _spare > 0 ? () => setState(() => _spare--) : null,
+              onMore: _spare < 50 ? () => setState(() => _spare++) : null,
+            ),
+            const SizedBox(height: 12),
+            Card(
+              color: scheme.secondaryContainer,
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Text(switch (_supply) {
+                  final s? => l10n.lastsUntil(DateFormat.MMMMd(locale).format(s.runsOut)),
+                  null => l10n.supplyNeeds,
+                }, style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSecondaryContainer)),
+              ),
+            ),
           ],
         ),
       ),
@@ -417,6 +526,48 @@ class _Label extends StatelessWidget {
           text,
           style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
+      ),
+    );
+  }
+}
+
+/// A number set with − and + buttons, for small counts.
+class _Stepper extends StatelessWidget {
+  const _Stepper({
+    required this.label,
+    required this.value,
+    required this.fewer,
+    required this.more,
+    required this.onFewer,
+    required this.onMore,
+  });
+  final String label;
+  final String value;
+  final String fewer;
+  final String more;
+  final VoidCallback? onFewer;
+  final VoidCallback? onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InputDecorator(
+      decoration: InputDecoration(labelText: label),
+      child: Row(
+        children: [
+          Expanded(child: Text(value, style: theme.textTheme.titleMedium)),
+          IconButton.outlined(
+            tooltip: fewer,
+            onPressed: onFewer,
+            icon: const Icon(Icons.remove_rounded),
+          ),
+          const SizedBox(width: 8),
+          IconButton.outlined(
+            tooltip: more,
+            onPressed: onMore,
+            icon: const Icon(Icons.add_rounded),
+          ),
+        ],
       ),
     );
   }

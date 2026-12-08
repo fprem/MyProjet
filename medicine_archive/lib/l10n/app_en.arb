@@ -349,5 +349,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "runningLow": "Running low",
+  "@runningLow": {"description": "Form section: what the app needs to warn before a box runs out."},
+  "perDoseLabel": "Each time you take",
+  "fewerPerDose": "Fewer each time",
+  "morePerDose": "More each time",
+  "openedOnLabel": "Box opened on",
+  "openedOnNotSet": "Not set",
+  "spareBoxesLabel": "Boxes at home, besides the open one",
+  "fewerBoxes": "Fewer boxes",
+  "moreBoxes": "More boxes",
+  "lastsUntil": "Lasts until {date}. A warning comes a week before.",
+  "@lastsUntil": {"placeholders": {"date": {"type": "String"}}},
+  "supplyNeeds": "Add the quantity and when you take it, and the app warns you before the box runs out.",
+  "daysLeft": "{days, plural, =1{Runs out tomorrow} other{About {days} days left}}",
+  "@daysLeft": {"placeholders": {"days": {"type": "int"}}},
+  "probablyFinished": "Probably finished",
+  "runsOutIn": "{days, plural, =1{{name} runs out tomorrow} other{{name} runs out in about {days} days}}",
+  "@runsOutIn": {"placeholders": {"name": {"type": "String"}, "days": {"type": "int"}}},
+  "isProbablyFinished": "{name} is probably finished",
+  "@isProbablyFinished": {"placeholders": {"name": {"type": "String"}}},
+  "newBoxToday": "I opened a new box today",
+  "newBoxNoted": "New box noted for {name}",
+  "@newBoxNoted": {"placeholders": {"name": {"type": "String"}}}
 }

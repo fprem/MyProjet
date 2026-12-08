@@ -117,6 +117,9 @@ class ArchiveRepository extends ChangeNotifier {
     String strength = '',
     List<String> tags = const [],
     Uint8List? photo,
+    double perDose = 1,
+    DateTime? openedOn,
+    int spareBoxes = 0,
   }) async {
     if (!_profiles.any((p) => p.id == profileId)) {
       throw ArgumentError.value(profileId, 'profileId', 'No such profile');
@@ -131,6 +134,9 @@ class ArchiveRepository extends ChangeNotifier {
         strength: strength,
         tags: tags,
         hasPhoto: photo != null,
+        perDose: perDose,
+        openedOn: openedOn,
+        spareBoxes: spareBoxes,
       ),
     );
     if (photo != null) await _photos.write(medicine.id, photo);
@@ -288,6 +294,12 @@ class ArchiveRepository extends ChangeNotifier {
       hasPhoto: m.hasPhoto,
       archived: m.archived,
       tags: MedicineTags.normalize(m.tags),
+      perDose: m.perDose,
+      openedOn: switch (m.openedOn) {
+        final d? => DateTime(d.year, d.month, d.day),
+        null => null,
+      },
+      spareBoxes: m.spareBoxes < 0 ? 0 : m.spareBoxes,
     );
   }
 

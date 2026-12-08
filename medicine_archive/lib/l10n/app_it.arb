@@ -144,5 +144,22 @@
   "doctorDate": "Farmaci in uso · {date}",
   "turnSideways": "Ruota in orizzontale",
   "turnUpright": "Ruota in verticale",
-  "notTakingAny": "{name} non prende nessun farmaco."
+  "notTakingAny": "{name} non prende nessun farmaco.",
+  "runningLow": "Scorte",
+  "perDoseLabel": "Ogni volta ne prendi",
+  "fewerPerDose": "Meno ogni volta",
+  "morePerDose": "Di più ogni volta",
+  "openedOnLabel": "Scatola aperta il",
+  "openedOnNotSet": "Non indicata",
+  "spareBoxesLabel": "Scatole a casa, oltre a quella aperta",
+  "fewerBoxes": "Meno scatole",
+  "moreBoxes": "Più scatole",
+  "lastsUntil": "Dura fino al {date}. Un avviso arriva una settimana prima.",
+  "supplyNeeds": "Indica la quantità e quando lo prendi: l'app ti avvisa prima che la scatola finisca.",
+  "daysLeft": "{days, plural, =1{Finisce domani} other{Finisce tra circa {days} giorni}}",
+  "probablyFinished": "Probabilmente finito",
+  "runsOutIn": "{days, plural, =1{{name} finisce domani} other{{name} finisce tra circa {days} giorni}}",
+  "isProbablyFinished": "{name} è probabilmente finito",
+  "newBoxToday": "Ho aperto una scatola nuova oggi",
+  "newBoxNoted": "Scatola nuova segnata per {name}"
 }
