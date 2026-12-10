@@ -565,12 +565,28 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String lastsUntil(String date) {
-    return 'Dura fino al $date. Un avviso arriva una settimana prima.';
+    return 'Dura fino al giorno $date. Un avviso arriva una settimana prima.';
   }
 
   @override
   String get supplyNeeds =>
       'Indica la quantità e quando lo prendi: l\'app ti avvisa prima che la scatola finisca.';
+
+  @override
+  String get supplyNeedsOpenedOn =>
+      'Indica il giorno in cui hai aperto la scatola: l\'app ti avvisa prima che finisca.';
+
+  @override
+  String get supplyMeasured =>
+      'Liquidi e gocce non si possono contare, quindi per questo non arriva nessun avviso.';
+
+  @override
+  String supplyFinished(String date) {
+    return 'Probabilmente finito dal giorno $date. Indica quando hai aperto la scatola nuova.';
+  }
+
+  @override
+  String get clearDate => 'Cancella la data';
 
   @override
   String daysLeft(int days) {

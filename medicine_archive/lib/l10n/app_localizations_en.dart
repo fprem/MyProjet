@@ -567,6 +567,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add the quantity and when you take it, and the app warns you before the box runs out.';
 
   @override
+  String get supplyNeedsOpenedOn =>
+      'Set the day the box was opened, and the app warns you before it runs out.';
+
+  @override
+  String get supplyMeasured =>
+      'Liquids and drops can\'t be counted, so no warning comes for this one.';
+
+  @override
+  String supplyFinished(String date) {
+    return 'Probably finished on $date. Set the day you opened the new box.';
+  }
+
+  @override
+  String get clearDate => 'Clear the date';
+
+  @override
   String daysLeft(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,

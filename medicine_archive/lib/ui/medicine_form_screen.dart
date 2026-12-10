@@ -138,11 +138,21 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
   }
 
   Future<void> _pickOpenedOn() async {
+    // A date saved long ago, or ahead of today in another time zone, still
+    // has to sit between the first and last day the picker offers.
+    final last = _today;
+    var first = DateTime(last.year - 2);
+    final initial = switch (_openedOn) {
+      final d? when d.isAfter(last) => last,
+      final d? => d,
+      null => last,
+    };
+    if (initial.isBefore(first)) first = initial;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _openedOn ?? _today,
-      firstDate: DateTime(_today.year - 2),
-      lastDate: _today,
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
     );
     if (picked != null && mounted) setState(() => _openedOn = picked);
   }
@@ -167,19 +177,37 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
   }
 
   /// The count as it stands in the form, or null.
-  Supply? get _supply => Supply.of(
-    Medicine(
-      id: '',
-      profileId: '',
-      name: '',
-      quantity: _parsedQuantity,
-      unit: _unit.text,
-      tags: _tags.toList(),
-      perDose: _perDose,
-      openedOn: _openedOn,
-      spareBoxes: _spare,
-    ),
+  Supply? get _supply => Supply.of(_draft);
+
+  /// The medicine as it stands in the form, for the count only.
+  Medicine get _draft => Medicine(
+    id: '',
+    profileId: '',
+    name: '',
+    quantity: _parsedQuantity,
+    unit: _unit.text,
+    tags: _tags.toList(),
+    perDose: _perDose,
+    openedOn: _openedOn,
+    spareBoxes: _spare,
   );
+
+  /// How long the box lasts, or what the count still needs.
+  String _summary(AppLocalizations l10n, String locale) {
+    final today = _today;
+    final supply = _supply;
+    if (supply == null) {
+      return switch (Supply.missing(_draft)) {
+        SupplyGap.openedOn => l10n.supplyNeedsOpenedOn,
+        SupplyGap.measured => l10n.supplyMeasured,
+        _ => l10n.supplyNeeds,
+      };
+    }
+    final end = supply.runsOut;
+    final day = (end.year == today.year ? DateFormat.MMMMd(locale) : DateFormat.yMMMMd(locale))
+        .format(end);
+    return supply.daysLeft(today) <= 0 ? l10n.supplyFinished(day) : l10n.lastsUntil(day);
+  }
 
   int? get _parsedQuantity => int.tryParse(_quantity.text.trim());
 
@@ -475,7 +503,13 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
               child: InputDecorator(
                 decoration: InputDecoration(
                   labelText: l10n.openedOnLabel,
-                  suffixIcon: const Icon(Icons.event_outlined),
+                  suffixIcon: _openedOn == null
+                      ? const Icon(Icons.event_outlined)
+                      : IconButton(
+                          tooltip: l10n.clearDate,
+                          icon: const Icon(Icons.clear_rounded),
+                          onPressed: () => setState(() => _openedOn = null),
+                        ),
                 ),
                 child: Text(switch (_openedOn) {
                   final d? => DateFormat.yMMMMd(locale).format(d),
@@ -498,10 +532,10 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
               margin: EdgeInsets.zero,
               child: Padding(
                 padding: const EdgeInsets.all(14),
-                child: Text(switch (_supply) {
-                  final s? => l10n.lastsUntil(DateFormat.MMMMd(locale).format(s.runsOut)),
-                  null => l10n.supplyNeeds,
-                }, style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSecondaryContainer)),
+                child: Text(
+                  _summary(l10n, locale),
+                  style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSecondaryContainer),
+                ),
               ),
             ),
           ],
