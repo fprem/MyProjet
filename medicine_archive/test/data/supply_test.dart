@@ -79,6 +79,22 @@ void main() {
       expect(Supply.of(eutirox(unit: 'ml')), isNull);
       expect(Supply.of(eutirox(unit: 'gocce')), isNull);
     });
+
+    test('says which piece is missing', () {
+      expect(Supply.missing(eutirox()), isNull);
+      expect(Supply.missing(eutirox(tags: const ['When needed'])), SupplyGap.schedule);
+      expect(Supply.missing(eutirox(quantity: null)), SupplyGap.quantity);
+      expect(Supply.missing(eutirox(quantity: 0)), SupplyGap.quantity);
+      expect(Supply.missing(eutirox(unit: 'ml')), SupplyGap.measured);
+      const old = Medicine(
+        id: 'a',
+        profileId: 'p',
+        name: 'Eutirox',
+        quantity: 50,
+        tags: [MedicineTags.morning],
+      );
+      expect(Supply.missing(old), SupplyGap.openedOn);
+    });
   });
 
   group('the warning', () {

@@ -211,11 +211,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(context.l10n.newBoxNoted(medicine.name)),
-        action: SnackBarAction(
-          label: context.l10n.undo,
-          onPressed: () => _repo.updateMedicine(medicine),
-        ),
+        action: SnackBarAction(label: context.l10n.undo, onPressed: () => _undoNewBox(medicine)),
       ),
+    );
+  }
+
+  /// Puts back only the count from [before], keeping any change made since,
+  /// and does nothing if the medicine has been deleted in the meantime.
+  Future<void> _undoNewBox(Medicine before) async {
+    final now = [
+      ..._repo.medicinesOf(before.profileId),
+      ..._repo.medicinesOf(before.profileId, archived: true),
+    ].where((m) => m.id == before.id).firstOrNull;
+    if (now == null) return;
+    await _repo.updateMedicine(
+      now.copyWith(openedOn: before.openedOn, spareBoxes: before.spareBoxes),
     );
   }
 
@@ -517,7 +527,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 final alerts = [
                   for (final m in taking)
                     if (_alertOf(m) case final days?) (m.name, days),
-                ]..sort((a, b) => a.$2.compareTo(b.$2));
+                ]..sort((a, b) => a.$2 != b.$2 ? a.$2.compareTo(b.$2) : a.$1.compareTo(b.$1));
                 return SliverMainAxisGroup(
                   slivers: [
                     if (alerts.isNotEmpty)

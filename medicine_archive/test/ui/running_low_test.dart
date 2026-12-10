@@ -37,7 +37,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Eutirox, 30 tablets, one each morning, with [left] days to go.
+  /// Eutirox, 30 tablets a box, one each morning, with [left] days to go
+  /// counting the [spareBoxes] too.
   Future<Medicine> eutirox({required int left, int spareBoxes = 0, List<String>? tags}) =>
       repo.addMedicine(
         anna.id,
@@ -45,9 +46,17 @@ void main() {
         quantity: 30,
         unit: 'compresse',
         tags: tags ?? const [MedicineTags.morning],
-        openedOn: daysAgo(30 - left),
+        openedOn: daysAgo(30 * (1 + spareBoxes) - left),
         spareBoxes: spareBoxes,
       );
+
+  /// Opens Eutirox, already saved, in the form and scrolls to the count.
+  Future<void> editEutirox(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Options for Eutirox'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+  }
 
   Finder banner() => find.byKey(const ValueKey('supply-banner'));
 
@@ -76,7 +85,9 @@ void main() {
       await tester.pumpAndSettle();
       await scrollTo(tester, find.text('Box opened on'));
       expect(find.text(DateFormat.yMMMMd('en').format(today)), findsOneWidget);
-      final runsOut = DateFormat.MMMMd('en').format(today.add(const Duration(days: 30)));
+      final runsOut = DateFormat.MMMMd(
+        'en',
+      ).format(DateTime(today.year, today.month, today.day + 30));
       await scrollTo(tester, find.textContaining('Lasts until'));
       expect(find.textContaining('Lasts until $runsOut'), findsOneWidget);
 
@@ -91,6 +102,79 @@ void main() {
       await openForm(tester);
       await scrollTo(tester, find.textContaining('warns you before'));
       expect(find.textContaining('Lasts until'), findsNothing);
+    });
+
+    testWidgets('a medicine from before 1.6 is asked for the opening day', (tester) async {
+      await repo.addMedicine(
+        anna.id,
+        name: 'Eutirox',
+        quantity: 30,
+        unit: 'compresse',
+        tags: const [MedicineTags.morning],
+      );
+      await pumpAnna(tester);
+      await editEutirox(tester);
+      await scrollTo(tester, find.textContaining('day the box was opened'));
+      expect(find.textContaining('Add the quantity'), findsNothing);
+    });
+
+    testWidgets('liquids are said to have no count', (tester) async {
+      await pumpAnna(tester);
+      await openForm(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'Unit (optional)'), 'ml');
+      await scrollTo(tester, find.text('Morning'));
+      await tester.tap(find.text('Morning'));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.textContaining("can't be counted"));
+      expect(find.textContaining('Lasts until'), findsNothing);
+    });
+
+    testWidgets('a box that ran out says so, with the day', (tester) async {
+      await eutirox(left: -3);
+      await pumpAnna(tester);
+      await editEutirox(tester);
+      final day = DateFormat.MMMMd('en').format(daysAgo(3));
+      await scrollTo(tester, find.textContaining('Probably finished on $day'));
+      expect(find.textContaining('Lasts until'), findsNothing);
+    });
+
+    testWidgets('a date in another year shows the year', (tester) async {
+      await eutirox(left: 400, spareBoxes: 20);
+      await pumpAnna(tester);
+      await editEutirox(tester);
+      final day = DateFormat.yMMMMd('en').format(daysAgo(-400));
+      await scrollTo(tester, find.textContaining('Lasts until $day'));
+    });
+
+    testWidgets('an opening day from long ago can still be changed', (tester) async {
+      await repo.addMedicine(
+        anna.id,
+        name: 'Eutirox',
+        quantity: 30,
+        tags: const [MedicineTags.morning],
+        openedOn: DateTime(today.year - 4, 3, 1),
+      );
+      await pumpAnna(tester);
+      await editEutirox(tester);
+      await scrollTo(tester, find.text('Box opened on'));
+      await tester.tap(find.text('Box opened on'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+    });
+
+    testWidgets('the opening day can be cleared, which stops the count', (tester) async {
+      await eutirox(left: 5);
+      await pumpAnna(tester);
+      await editEutirox(tester);
+      await scrollTo(tester, find.byTooltip('Clear the date'));
+      await tester.tap(find.byTooltip('Clear the date'));
+      await tester.pumpAndSettle();
+      expect(find.text('Not set'), findsOneWidget);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(repo.medicinesOf(anna.id).single.openedOn, isNull);
+      expect(banner(), findsNothing);
     });
 
     testWidgets('half a tablet each time, and spare boxes, are set with buttons', (tester) async {
@@ -191,6 +275,7 @@ void main() {
     testWidgets('is the first thing in the ⋮ menu, and restarts the count', (tester) async {
       await eutirox(left: -3, spareBoxes: 1);
       await pumpAnna(tester);
+      expect(find.text('Probably finished'), findsOneWidget);
       await tester.tap(find.byTooltip('Options for Eutirox'));
       await tester.pumpAndSettle();
       final newBox = find.text('I opened a new box today');
@@ -215,6 +300,37 @@ void main() {
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(repo.medicinesOf(anna.id).single.openedOn, before.openedOn);
+    });
+
+    testWidgets('undo keeps changes made since, and only puts the count back', (tester) async {
+      final before = await eutirox(left: -3, spareBoxes: 1);
+      await pumpAnna(tester);
+      await tester.tap(find.byTooltip('Options for Eutirox'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('I opened a new box today'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => repo.setTags(before.id, const [MedicineTags.evening]));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      final m = repo.medicinesOf(anna.id).single;
+      expect((m.openedOn, m.spareBoxes), (before.openedOn, 1));
+      expect(m.tags, [MedicineTags.evening]);
+    });
+
+    testWidgets('undo does nothing once the medicine is deleted', (tester) async {
+      final before = await eutirox(left: -3);
+      await pumpAnna(tester);
+      await tester.tap(find.byTooltip('Options for Eutirox'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('I opened a new box today'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => repo.deleteMedicine(before.id));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(repo.medicinesOf(anna.id), isEmpty);
     });
 
     testWidgets('is not offered for archived medicines', (tester) async {
@@ -243,5 +359,16 @@ void main() {
     expect(find.text('Probabilmente finito'), findsOneWidget);
     expect(find.text('Eutirox finisce tra circa 5 giorni'), findsOneWidget);
     expect(find.text('Cardioaspirina è probabilmente finito'), findsOneWidget);
+  });
+
+  testWidgets('in Italian the form says "fino al giorno"', (tester) async {
+    await eutirox(left: 12);
+    await pumpAnna(tester, locale: const Locale('it'));
+    await tester.tap(find.byTooltip('Opzioni per Eutirox'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Modifica'));
+    await tester.pumpAndSettle();
+    final day = DateFormat.MMMMd('it').format(daysAgo(-12));
+    await scrollTo(tester, find.textContaining('Dura fino al giorno $day'));
   });
 }

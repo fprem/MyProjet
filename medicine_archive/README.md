@@ -16,10 +16,14 @@ read, and save it under the right profile.
   divided by the times of day it is taken and how many each time (in steps
   of a half), counted from the day the box was opened. A new medicine counts
   from today; all of this is in a "Running low" section at the end of the
-  form. In its last week the card gets an amber "About 5 days left" tag, and
+  form, where the opening day can also be cleared to stop the count. The
+  form's summary says when the box lasts until, or what the count still
+  needs (for medicines saved before 1.6, that is the opening day). In its
+  last week the card gets an amber "About 5 days left" tag, and
   a red "Probably finished" one from the day it should be empty; a line under
   the name lists them, soonest first. "I opened a new box today", first in a
-  medicine's ⋮ menu, restarts the count and uses up a spare box (with Undo).
+  medicine's ⋮ menu, restarts the count and uses up a spare box (with an Undo that puts back
+  only the count).
   "When needed" medicines, liquids (ml, drops), archived medicines and the
   doctor page never warn. It assumes every dose is taken.
 - **Tags:** give each medicine Morning, Noon or Evening (any of them) and

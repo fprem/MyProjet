@@ -1034,6 +1034,30 @@ abstract class AppLocalizations {
   /// **'Add the quantity and when you take it, and the app warns you before the box runs out.'**
   String get supplyNeeds;
 
+  /// No description provided for @supplyNeedsOpenedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the day the box was opened, and the app warns you before it runs out.'**
+  String get supplyNeedsOpenedOn;
+
+  /// No description provided for @supplyMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Liquids and drops can\'t be counted, so no warning comes for this one.'**
+  String get supplyMeasured;
+
+  /// No description provided for @supplyFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably finished on {date}. Set the day you opened the new box.'**
+  String supplyFinished(String date);
+
+  /// No description provided for @clearDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the date'**
+  String get clearDate;
+
   /// No description provided for @daysLeft.
   ///
   /// In en, this message translates to:
