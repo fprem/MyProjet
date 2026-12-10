@@ -165,9 +165,16 @@ class _Section extends StatelessWidget {
                       height: 1.15,
                     ),
                   ),
+                  // What a doctor needs: the strength and how much each time,
+                  // for medicines taken at set times of day.
                   if ([
                         if (m.strength.isNotEmpty) m.strength,
-                        if (m.quantity != null) m.quantityLabel,
+                        if (m.tags.any(MedicineTags.isFixed))
+                          context.l10n.perDoseEachTime(
+                            NumberFormat.decimalPattern(
+                              Localizations.localeOf(context).toLanguageTag(),
+                            ).format(m.perDose),
+                          ),
                       ]
                       case final details when details.isNotEmpty)
                     Text(

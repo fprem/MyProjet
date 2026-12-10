@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -85,12 +87,15 @@ class MedicineArchiveApp extends StatelessWidget {
             ? child!
             : AppLock(authenticate: authenticate!, child: child!);
         // On a tablet or an unfolded phone the app stays one readable column.
-        return ColoredBox(
-          color: Theme.of(context).colorScheme.surface,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: maxContentWidth),
-              child: app,
+        return _SaveFailureReporter(
+          repository: repository,
+          child: ColoredBox(
+            color: Theme.of(context).colorScheme.surface,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: maxContentWidth),
+                child: app,
+              ),
             ),
           ),
         );
@@ -98,7 +103,7 @@ class MedicineArchiveApp extends StatelessWidget {
       home: ListenableBuilder(
         listenable: repository,
         builder: (context, _) => repository.needsOnboarding
-            ? OnboardingScreen(onDone: repository.completeOnboarding)
+            ? OnboardingScreen(onDone: () => saved(repository.completeOnboarding()))
             : ProfilesScreen(
                 repository: repository,
                 scanner: scanner,
@@ -111,4 +116,39 @@ class MedicineArchiveApp extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Says so, wherever the person is, when a change couldn't be saved. The
+/// repository has already undone it.
+class _SaveFailureReporter extends StatefulWidget {
+  const _SaveFailureReporter({required this.repository, required this.child});
+  final ArchiveRepository repository;
+  final Widget child;
+
+  @override
+  State<_SaveFailureReporter> createState() => _SaveFailureReporterState();
+}
+
+class _SaveFailureReporterState extends State<_SaveFailureReporter> {
+  StreamSubscription<SaveFailedException>? _failures;
+
+  @override
+  void initState() {
+    super.initState();
+    _failures = widget.repository.saveFailures.listen((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.saveFailed)));
+    });
+  }
+
+  @override
+  void dispose() {
+    _failures?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

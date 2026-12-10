@@ -116,7 +116,9 @@ void main() {
     final today = DateFormat.yMMMMd('en').format(DateTime.now());
     expect(onPage('Medicines taken · $today'), findsOneWidget);
     expect(onPage('Eutirox'), findsOneWidget);
-    expect(onPage('50 mcg · 50 compresse'), findsOneWidget);
+    // The strength and how many each time, not the pack size.
+    expect(onPage('50 mcg · 1 each time'), findsOneWidget);
+    expect(onPage('50 mcg · 50 compresse'), findsNothing);
     expect(onPage('Cardioaspirina'), findsOneWidget);
     expect(onPage('Vitamina D'), findsOneWidget);
     // Stopped medicines are not shown.

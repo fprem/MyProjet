@@ -366,11 +366,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlockReason => 'Unlock your medicine archive';
 
   @override
-  String archiveCantOpen(String detail) {
-    return 'The archive couldn\'t be opened. $detail.';
-  }
-
-  @override
   String get scanBarcode => 'Scan barcode';
 
   @override
@@ -619,4 +614,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String newBoxNoted(String name) {
     return 'New box noted for $name';
   }
+
+  @override
+  String get saveFailed =>
+      'Couldn\'t save on this phone, so the last change was undone.';
+
+  @override
+  String get recoveryTitle => 'Your archive can\'t be opened';
+
+  @override
+  String get recoveryKey =>
+      'The phone didn\'t hand over the key that opens the archive. This can happen after a system update or a change to the screen lock.';
+
+  @override
+  String get recoveryDamaged =>
+      'The archive file on this phone is damaged, or its key no longer matches it.';
+
+  @override
+  String get recoveryUnknownFormat =>
+      'The archive was saved by a newer version of the app. Update the app from the Play Store.';
+
+  @override
+  String get recoveryOther => 'Something went wrong while opening it.';
+
+  @override
+  String get recoveryDontUninstall =>
+      'Don\'t uninstall the app: that would delete the file for good. Try again first.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get startAgain => 'Start again';
+
+  @override
+  String get startAgainTitle => 'Start with an empty archive?';
+
+  @override
+  String get startAgainMessage =>
+      'The old file stays on this phone, set aside, in case it can be opened later. You can then import a backup from the empty screen.';
+
+  @override
+  String get backupReminderNever =>
+      'No backup yet. If this phone is lost or reset, the list goes with it.';
+
+  @override
+  String backupReminderOld(String date) {
+    return 'Last backup on $date. Changes since then are only on this phone.';
+  }
+
+  @override
+  String get exportNow => 'Export now';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get exportFailed =>
+      'The backup couldn\'t be saved. Nothing was exported.';
+
+  @override
+  String get importFailed =>
+      'The backup couldn\'t be imported. Nothing on this phone was changed.';
+
+  @override
+  String perDoseEachTime(String amount) {
+    return '$amount each time';
+  }
+
+  @override
+  String get cameraUnavailable =>
+      'The camera can\'t be used. Allow camera access for Medicine Archive in the phone\'s Settings, then try again.';
 }

@@ -58,7 +58,11 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          MobileScanner(controller: _controller, onDetect: _onDetect),
+          MobileScanner(
+            controller: _controller,
+            onDetect: _onDetect,
+            errorBuilder: (context, _) => _CameraUnavailable(),
+          ),
           IgnorePointer(
             child: Center(
               child: Container(
@@ -98,4 +102,33 @@ class _BarcodeScanScreenState extends State<BarcodeScanScreen> {
       ),
     );
   }
+}
+
+/// In place of the camera when it can't be used (most often: no permission).
+/// The button to take a photo or go back stays below.
+class _CameraUnavailable extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Colors.black,
+    child: Center(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(32, 32, 32, 160),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 16,
+          children: [
+            const Icon(Icons.no_photography_outlined, color: Colors.white, size: 48),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                context.l10n.cameraUnavailable,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

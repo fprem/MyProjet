@@ -238,14 +238,6 @@
   "lockedMessage": "Use your fingerprint, face or phone PIN to open it.",
   "unlock": "Unlock",
   "unlockReason": "Unlock your medicine archive",
-  "archiveCantOpen": "The archive couldn't be opened. {detail}.",
-  "@archiveCantOpen": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
   "scanBarcode": "Scan barcode",
   "pointCamera": "Point the camera at the barcode on the box (the AIC code on the bollino).",
   "noBarcodeTakePhoto": "No barcode? Take a photo",
@@ -377,5 +369,26 @@
   "@isProbablyFinished": {"placeholders": {"name": {"type": "String"}}},
   "newBoxToday": "I opened a new box today",
   "newBoxNoted": "New box noted for {name}",
-  "@newBoxNoted": {"placeholders": {"name": {"type": "String"}}}
+  "@newBoxNoted": {"placeholders": {"name": {"type": "String"}}},
+  "saveFailed": "Couldn't save on this phone, so the last change was undone.",
+  "recoveryTitle": "Your archive can't be opened",
+  "recoveryKey": "The phone didn't hand over the key that opens the archive. This can happen after a system update or a change to the screen lock.",
+  "recoveryDamaged": "The archive file on this phone is damaged, or its key no longer matches it.",
+  "recoveryUnknownFormat": "The archive was saved by a newer version of the app. Update the app from the Play Store.",
+  "recoveryOther": "Something went wrong while opening it.",
+  "recoveryDontUninstall": "Don't uninstall the app: that would delete the file for good. Try again first.",
+  "tryAgain": "Try again",
+  "startAgain": "Start again",
+  "startAgainTitle": "Start with an empty archive?",
+  "startAgainMessage": "The old file stays on this phone, set aside, in case it can be opened later. You can then import a backup from the empty screen.",
+  "backupReminderNever": "No backup yet. If this phone is lost or reset, the list goes with it.",
+  "backupReminderOld": "Last backup on {date}. Changes since then are only on this phone.",
+  "@backupReminderOld": {"placeholders": {"date": {"type": "String"}}},
+  "exportNow": "Export now",
+  "later": "Later",
+  "exportFailed": "The backup couldn't be saved. Nothing was exported.",
+  "importFailed": "The backup couldn't be imported. Nothing on this phone was changed.",
+  "perDoseEachTime": "{amount} each time",
+  "@perDoseEachTime": {"placeholders": {"amount": {"type": "String"}}},
+  "cameraUnavailable": "The camera can't be used. Allow camera access for Medicine Archive in the phone's Settings, then try again."
 }

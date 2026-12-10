@@ -257,6 +257,8 @@ class _MedicineFormScreenState extends State<MedicineFormScreen> {
   }
 
   void _save() {
+    // A tag typed but not yet added with + is meant to be kept.
+    _addTag();
     Navigator.pop(
       context,
       MedicineDraft(

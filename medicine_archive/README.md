@@ -34,7 +34,8 @@ read, and save it under the right profile.
   bottom bar opens a read-only
   page to hand across a desk: the name, today's date and every medicine
   being taken, in large type, grouped by Morning, Noon, Evening and the
-  other tags. The screen stays on while it is open (FLAG_KEEP_SCREEN_ON
+  other tags, each with its strength and, for the times of day, how many
+  are taken each time ("1 each time"). The screen stays on while it is open (FLAG_KEEP_SCREEN_ON
   through the `medicine_archive/screen` channel), and the rotate button
   turns it sideways. Nothing leaves the phone.
 - **Sections:** in the Taking tab each group (Morning, Noon, Evening, your
@@ -59,7 +60,23 @@ read, and save it under the right profile.
   profile, medicine, tag and kept photo in one file, encrypted with a
   password you choose (PBKDF2 + AES-256-GCM). Import backup puts it back,
   for example after reinstalling or on a new phone. Without a backup,
-  uninstalling the app deletes its data for good.
+  uninstalling the app deletes its data for good. Once there are medicines
+  and no backup, or the last one is more than 30 days old and something
+  changed since, a card at the top of the profiles screen asks for one
+  ("Export now", or "Later" for a week). The date of the last backup is kept
+  on this phone only.
+- **Safe saves:** changes are saved one after the other, never two at once.
+  If the phone can't save one (for example a full disk), it is undone on
+  screen too and a message says so, instead of claiming it was saved.
+  Importing a backup writes the new photos first and removes the old ones
+  only once the new archive is saved, so a failure leaves the phone as it
+  was.
+- **If the archive can't be opened:** a screen in the phone's language says
+  why (the phone didn't hand over the key, the file is damaged, or it comes
+  from a newer app), warns not to uninstall, and offers Try again and Start
+  again. Start again keeps the old file on the phone, renamed
+  `archive-set-aside-<date>.enc`, and opens an empty archive where a backup
+  can be imported.
 - **Italian and English:** the app follows the phone's language (Italian,
   otherwise English). On Android 13 and later it can also be set per app in
   Settings > Apps > Medicine Archive > Language. The text lives in
