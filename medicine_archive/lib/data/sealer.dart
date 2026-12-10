@@ -2,9 +2,27 @@ import 'package:cryptography/cryptography.dart';
 
 import 'key_provider.dart';
 
+/// Why the archive couldn't be opened, so the app can say it in its own words.
+enum ArchiveProblem {
+  /// The phone didn't hand over the key (secure storage failed).
+  keyUnavailable,
+
+  /// The file was written by a newer or unknown version of the app.
+  unknownFormat,
+
+  /// The key doesn't open the file, or the file is damaged.
+  damaged,
+
+  /// Anything else.
+  other,
+}
+
 class ArchiveDecryptionException implements Exception {
-  const ArchiveDecryptionException(this.message);
+  const ArchiveDecryptionException(this.message, [this.problem = ArchiveProblem.damaged]);
+
+  /// The problem in English, for logs.
   final String message;
+  final ArchiveProblem problem;
 
   @override
   String toString() => 'ArchiveDecryptionException: $message';
@@ -23,7 +41,15 @@ class Sealer {
   static const _version = 1;
   static final _cipher = AesGcm.with256bits();
 
-  Future<SecretKey> _secretKey() async => SecretKey(await keys.key());
+  Future<SecretKey> _secretKey() async {
+    final List<int> key;
+    try {
+      key = await keys.key();
+    } catch (e) {
+      throw ArchiveDecryptionException('Key unavailable: $e', ArchiveProblem.keyUnavailable);
+    }
+    return SecretKey(key);
+  }
 
   Future<List<int>> seal(List<int> clear) async {
     final box = await _cipher.encrypt(clear, secretKey: await _secretKey());
@@ -32,7 +58,10 @@ class Sealer {
 
   Future<List<int>> open(List<int> sealed) async {
     if (sealed.isEmpty || sealed.first != _version) {
-      throw const ArchiveDecryptionException('Unknown archive format');
+      throw const ArchiveDecryptionException(
+        'Unknown archive format',
+        ArchiveProblem.unknownFormat,
+      );
     }
     try {
       final box = SecretBox.fromConcatenation(

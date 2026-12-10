@@ -72,7 +72,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (outcome == null || !mounted) return;
       if (outcome case BarcodeRead(:final aic)) {
         setState(() => _reading = true);
-        final found = await widget.scanner.lookup(aic);
+        ScanResult found;
+        try {
+          found = await widget.scanner.lookup(aic);
+        } catch (_) {
+          found = ScanResult(const LabelResult.empty(), aic: aic);
+        }
         if (!mounted) return;
         setState(() => _reading = false);
         if (found.fromCatalog) {
@@ -157,6 +162,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
     if (draft == null) return;
+    // A change that couldn't be saved has been undone and reported already.
+    if (!await saved(_saveDraft(draft, editing: editing, photo: photo)) || !mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.medicineSaved(draft.name.trim()))));
+  }
+
+  Future<void> _saveDraft(MedicineDraft draft, {Medicine? editing, Uint8List? photo}) async {
     if (editing == null) {
       setState(() => _showArchived = false); // new medicines are being taken
       await _repo.addMedicine(
@@ -191,22 +204,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
     }
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.medicineSaved(draft.name.trim()))));
   }
 
   Future<void> _deleteMedicine(Medicine medicine) async {
     if (await confirmDelete(context, context.l10n.deleteMedicineQuestion(medicine.name))) {
-      await _repo.deleteMedicine(medicine.id);
+      await saved(_repo.deleteMedicine(medicine.id));
     }
   }
 
   /// Restarts the running-low count from a box opened today.
   Future<void> _newBox(Medicine medicine) async {
-    await _repo.updateMedicine(medicine.withNewBox(DateTime.now()));
-    if (!mounted) return;
+    if (!await saved(_repo.updateMedicine(medicine.withNewBox(DateTime.now()))) || !mounted) {
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
@@ -224,14 +234,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ..._repo.medicinesOf(before.profileId, archived: true),
     ].where((m) => m.id == before.id).firstOrNull;
     if (now == null) return;
-    await _repo.updateMedicine(
-      now.copyWith(openedOn: before.openedOn, spareBoxes: before.spareBoxes),
+    await saved(
+      _repo.updateMedicine(now.copyWith(openedOn: before.openedOn, spareBoxes: before.spareBoxes)),
     );
   }
 
   Future<void> _setArchived(Medicine medicine, bool archived) async {
-    await _repo.setArchived(medicine.id, archived);
-    if (!mounted) return;
+    if (!await saved(_repo.setArchived(medicine.id, archived)) || !mounted) return;
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
@@ -242,7 +251,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         action: SnackBarAction(
           label: context.l10n.undo,
-          onPressed: () => _repo.setArchived(medicine.id, !archived),
+          onPressed: () => saved(_repo.setArchived(medicine.id, !archived)),
         ),
       ),
     );
@@ -252,7 +261,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _move(_Dragged dragged, String? to) async {
     if (dragged.from == to) return;
     final medicine = dragged.medicine;
-    final before = await _repo.moveToTag(medicine.id, from: dragged.from, to: to);
+    final List<String> before;
+    try {
+      before = await _repo.moveToTag(medicine.id, from: dragged.from, to: to);
+    } on SaveFailedException {
+      return;
+    }
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     messenger.showSnackBar(
@@ -260,7 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         content: Text(context.l10n.medicineMoved(medicine.name, context.l10n.group(to))),
         action: SnackBarAction(
           label: context.l10n.undo,
-          onPressed: () => _repo.setTags(medicine.id, before),
+          onPressed: () => saved(_repo.setTags(medicine.id, before)),
         ),
       ),
     );
@@ -427,7 +441,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           tag: g.tag,
           count: g.medicines.length,
           open: open,
-          onTap: () => _repo.setSectionFolded(widget.profile.id, g.tag, open),
+          onTap: () => saved(_repo.setSectionFolded(widget.profile.id, g.tag, open)),
         ),
         if (open)
           Padding(
@@ -463,8 +477,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _deleteProfile() async {
     final name = widget.profile.name;
     if (await confirmDelete(context, context.l10n.deleteProfileQuestion(name))) {
-      await _repo.deleteProfile(widget.profile.id);
-      if (mounted) Navigator.pop(context);
+      if (await saved(_repo.deleteProfile(widget.profile.id)) && mounted) Navigator.pop(context);
     }
   }
 

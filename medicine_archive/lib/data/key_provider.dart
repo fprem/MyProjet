@@ -32,6 +32,14 @@ class SecureStorageKeyProvider implements KeyProvider {
     await _storage.write(key: _keyName, value: base64Encode(created));
     return _cached = created;
   }
+
+  /// Forgets the key, so a new one is made. Whatever it encrypted can't be
+  /// opened afterwards: only for starting again when the phone no longer
+  /// hands the key over.
+  Future<void> reset() async {
+    _cached = null;
+    await _storage.delete(key: _keyName);
+  }
 }
 
 /// A random key held in memory, for tests.

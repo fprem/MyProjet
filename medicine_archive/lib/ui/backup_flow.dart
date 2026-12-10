@@ -29,15 +29,22 @@ Future<void> exportBackup(
     builder: (_) => const _NewPasswordDialog(),
   );
   if (password == null || !context.mounted) return;
-  final bytes = await _working(context, () async {
-    return codec.seal(await repository.exportData(), password);
-  });
-  if (bytes == null || !context.mounted) return;
   final now = DateTime.now();
-  String two(int n) => n.toString().padLeft(2, '0');
-  final name = 'medicine-archive-${now.year}-${two(now.month)}-${two(now.day)}.mabk';
-  if (!await files.save(name, bytes) || !context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.backupSaved)));
+  try {
+    final bytes = await _working(context, () async {
+      return codec.seal(await repository.exportData(), password);
+    });
+    if (bytes == null || !context.mounted) return;
+    String two(int n) => n.toString().padLeft(2, '0');
+    final name = 'medicine-archive-${now.year}-${two(now.month)}-${two(now.day)}.mabk';
+    if (!await files.save(name, bytes)) return;
+  } catch (_) {
+    if (context.mounted) _say(context, context.l10n.exportFailed);
+    return;
+  }
+  // Only this phone's note of the backup; the backup itself is already saved.
+  await saved(repository.markBackedUp(now));
+  if (context.mounted) _say(context, context.l10n.backupSaved);
 }
 
 /// Import backup: picks a file, asks its password, and after a check
@@ -48,8 +55,24 @@ Future<void> importBackup(
   BackupFiles files,
   BackupCodec codec,
 ) async {
-  final file = await files.pick();
-  if (file == null || !context.mounted) return;
+  final Uint8List? picked;
+  try {
+    picked = await files.pick();
+  } catch (_) {
+    if (context.mounted) _say(context, context.l10n.importFailed);
+    return;
+  }
+  if (picked case final file? when context.mounted) {
+    await _importFile(context, repository, file, codec);
+  }
+}
+
+Future<void> _importFile(
+  BuildContext context,
+  ArchiveRepository repository,
+  Uint8List file,
+  BackupCodec codec,
+) async {
   final backup = await showDialog<Map<String, dynamic>>(
     context: context,
     builder: (_) => _OpenBackupDialog(file: file, codec: codec),
@@ -62,11 +85,10 @@ Future<void> importBackup(
   try {
     await repository.importData(backup);
   } on BackupException catch (e) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.backupProblem(e))));
-    }
+    if (context.mounted) _say(context, context.l10n.backupProblem(e));
+    return;
+  } catch (_) {
+    if (context.mounted) _say(context, context.l10n.importFailed);
     return;
   }
   if (!context.mounted) return;
@@ -74,6 +96,10 @@ Future<void> importBackup(
     context,
   ).showSnackBar(SnackBar(content: Text(context.l10n.backupImported(_count(context, summary)))));
 }
+
+void _say(BuildContext context, String text) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(text)));
 
 String _count(BuildContext context, BackupSummary s) {
   final l10n = context.l10n;
@@ -218,16 +244,23 @@ class _OpenBackupDialogState extends State<_OpenBackupDialog> {
       _busy = true;
       _error = null;
     });
+    final l10n = context.l10n;
     try {
       final backup = await widget.codec.open(widget.file, _password.text);
       if (mounted) Navigator.pop(context, backup);
     } on BackupException catch (e) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = context.l10n.backupProblem(e);
-        });
-      }
+      _fail(l10n.backupProblem(e));
+    } catch (_) {
+      _fail(l10n.backupDamaged);
+    }
+  }
+
+  void _fail(String error) {
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _error = error;
+      });
     }
   }
 

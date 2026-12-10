@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../app.dart';
 import '../data/archive_repository.dart';
@@ -38,7 +39,7 @@ class ProfilesScreen extends StatelessWidget {
       context: context,
       builder: (_) => const _NewProfileDialog(),
     );
-    if (name != null) await repository.createProfile(name);
+    if (name != null) await saved(repository.createProfile(name));
   }
 
   void _open(BuildContext context, Profile profile) => Navigator.push(
@@ -99,7 +100,8 @@ class ProfilesScreen extends StatelessWidget {
                         if (canUsePhoneColours)
                           CheckedPopupMenuItem(
                             checked: repository.phoneColours,
-                            onTap: () => repository.setPhoneColours(!repository.phoneColours),
+                            onTap: () =>
+                                saved(repository.setPhoneColours(!repository.phoneColours)),
                             child: Text(l10n.usePhoneColours),
                           ),
                       ],
@@ -123,6 +125,18 @@ class ProfilesScreen extends StatelessWidget {
                   ),
                 )
               else ...[
+                if (backupFiles case final files?
+                    when repository.needsBackupReminder(DateTime.now()))
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    sliver: SliverToBoxAdapter(
+                      child: _BackupReminder(
+                        lastBackupAt: repository.lastBackupAt,
+                        onExport: () => exportBackup(context, repository, files, backupCodec),
+                        onLater: () => saved(repository.snoozeBackupReminder(DateTime.now())),
+                      ),
+                    ),
+                  ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                   sliver: SliverToBoxAdapter(
@@ -239,6 +253,74 @@ class _NewProfileDialogState extends State<_NewProfileDialog> {
           child: Text(l10n.create),
         ),
       ],
+    );
+  }
+}
+
+/// Asks for a backup when there is none, or the last one is old and
+/// things changed since.
+class _BackupReminder extends StatelessWidget {
+  const _BackupReminder({
+    required this.lastBackupAt,
+    required this.onExport,
+    required this.onLater,
+  });
+
+  final DateTime? lastBackupAt;
+  final VoidCallback onExport;
+  final VoidCallback onLater;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final text = switch (lastBackupAt) {
+      final d? => l10n.backupReminderOld(DateFormat.yMMMMd(locale).format(d)),
+      null => l10n.backupReminderNever,
+    };
+    return Card(
+      key: const ValueKey('backup-reminder'),
+      color: scheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Icon(Icons.settings_backup_restore_rounded, color: scheme.onSecondaryContainer),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSecondaryContainer),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              children: [
+                TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+                  onPressed: onLater,
+                  child: Text(l10n.later),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+                  onPressed: onExport,
+                  child: Text(l10n.exportNow),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

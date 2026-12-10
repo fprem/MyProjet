@@ -692,12 +692,6 @@ abstract class AppLocalizations {
   /// **'Unlock your medicine archive'**
   String get unlockReason;
 
-  /// No description provided for @archiveCantOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'The archive couldn\'t be opened. {detail}.'**
-  String archiveCantOpen(String detail);
-
   /// No description provided for @scanBarcode.
   ///
   /// In en, this message translates to:
@@ -1093,6 +1087,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New box noted for {name}'**
   String newBoxNoted(String name);
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save on this phone, so the last change was undone.'**
+  String get saveFailed;
+
+  /// No description provided for @recoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your archive can\'t be opened'**
+  String get recoveryTitle;
+
+  /// No description provided for @recoveryKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone didn\'t hand over the key that opens the archive. This can happen after a system update or a change to the screen lock.'**
+  String get recoveryKey;
+
+  /// No description provided for @recoveryDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive file on this phone is damaged, or its key no longer matches it.'**
+  String get recoveryDamaged;
+
+  /// No description provided for @recoveryUnknownFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive was saved by a newer version of the app. Update the app from the Play Store.'**
+  String get recoveryUnknownFormat;
+
+  /// No description provided for @recoveryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while opening it.'**
+  String get recoveryOther;
+
+  /// No description provided for @recoveryDontUninstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t uninstall the app: that would delete the file for good. Try again first.'**
+  String get recoveryDontUninstall;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @startAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get startAgain;
+
+  /// No description provided for @startAgainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with an empty archive?'**
+  String get startAgainTitle;
+
+  /// No description provided for @startAgainMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The old file stays on this phone, set aside, in case it can be opened later. You can then import a backup from the empty screen.'**
+  String get startAgainMessage;
+
+  /// No description provided for @backupReminderNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet. If this phone is lost or reset, the list goes with it.'**
+  String get backupReminderNever;
+
+  /// No description provided for @backupReminderOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup on {date}. Changes since then are only on this phone.'**
+  String backupReminderOld(String date);
+
+  /// No description provided for @exportNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Export now'**
+  String get exportNow;
+
+  /// No description provided for @later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get later;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup couldn\'t be saved. Nothing was exported.'**
+  String get exportFailed;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup couldn\'t be imported. Nothing on this phone was changed.'**
+  String get importFailed;
+
+  /// No description provided for @perDoseEachTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} each time'**
+  String perDoseEachTime(String amount);
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera can\'t be used. Allow camera access for Medicine Archive in the phone\'s Settings, then try again.'**
+  String get cameraUnavailable;
 }
 
 class _AppLocalizationsDelegate

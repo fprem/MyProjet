@@ -19,10 +19,16 @@ import 'scan/photo_scanner.dart';
 import 'security/device_lock.dart';
 import 'ui/barcode_scan_screen.dart';
 import 'ui/device_backup_files.dart';
+import 'ui/recovery_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await _start();
+}
 
+/// Opens the archive and shows the app, or the recovery screen when the
+/// archive can't be opened, whatever the reason.
+Future<void> _start({bool startedAgain = false}) async {
   final dir = await getApplicationSupportDirectory();
   final keys = SecureStorageKeyProvider();
   final store = EncryptedFileStore(file: File('${dir.path}/archive.enc'), keys: keys);
@@ -31,10 +37,30 @@ Future<void> main() async {
   final ArchiveRepository repository;
   try {
     repository = await ArchiveRepository.open(store, photos: photos);
-  } on ArchiveDecryptionException catch (e) {
-    runApp(_ErrorApp(message: systemL10n().archiveCantOpen(e.message)));
+  } catch (e) {
+    final problem = e is ArchiveDecryptionException ? e.problem : ArchiveProblem.other;
+    runApp(
+      RecoveryApp(
+        problem: problem,
+        onTryAgain: _start,
+        onStartAgain: () async {
+          // The old file is kept, renamed, in case it can be opened later.
+          await store.setAside(DateTime.now());
+          if (problem == ArchiveProblem.keyUnavailable) {
+            try {
+              await keys.reset();
+            } catch (_) {
+              // Opening again shows the recovery screen if the key is still stuck.
+            }
+          }
+          await _start(startedAgain: true);
+        },
+      ),
+    );
     return;
   }
+  // After starting again, go straight to the empty screen with Import a backup.
+  if (startedAgain) await saved(repository.completeOnboarding());
 
   final picker = ImagePicker();
   final phoneColours = await _wallpaperColours();
@@ -74,18 +100,4 @@ Future<PhoneColours?> _wallpaperColours() async {
   } on PlatformException {
     return null;
   }
-}
-
-class _ErrorApp extends StatelessWidget {
-  const _ErrorApp({required this.message});
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    home: Scaffold(
-      body: Center(
-        child: Padding(padding: const EdgeInsets.all(24), child: Text(message)),
-      ),
-    ),
-  );
 }

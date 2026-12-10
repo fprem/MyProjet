@@ -35,6 +35,9 @@ class EncryptedPhotoStore implements PhotoStore {
 
   static final _safeId = RegExp(r'^[A-Za-z0-9_-]+$');
 
+  /// Each write gets its own temporary file.
+  int _writes = 0;
+
   File _file(String id) {
     if (!_safeId.hasMatch(id)) throw ArgumentError.value(id, 'id', 'Not a photo id');
     return File('${directory.path}/$id.enc');
@@ -44,9 +47,14 @@ class EncryptedPhotoStore implements PhotoStore {
   Future<void> write(String id, Uint8List bytes) async {
     final file = _file(id);
     await directory.create(recursive: true);
-    final tmp = File('${file.path}.tmp');
-    await tmp.writeAsBytes(await _sealer.seal(bytes), flush: true);
-    await tmp.rename(file.path);
+    final tmp = File('${file.path}.${_writes++}.tmp');
+    try {
+      await tmp.writeAsBytes(await _sealer.seal(bytes), flush: true);
+      await tmp.rename(file.path);
+    } catch (_) {
+      if (await tmp.exists()) await tmp.delete();
+      rethrow;
+    }
   }
 
   @override
