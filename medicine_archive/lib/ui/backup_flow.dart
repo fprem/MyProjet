@@ -182,10 +182,12 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
   Widget build(BuildContext context) {
     final problem = _password.text.isEmpty && _repeat.text.isEmpty ? null : _problem;
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.exportBackup),
-      content: SingleChildScrollView(
-        child: Column(
+    return _FollowsKeyboard(
+      AlertDialog(
+        // Boxes and buttons scroll together: see _ScrollingActions.
+        scrollable: true,
+        title: Text(l10n.exportBackup),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
@@ -204,17 +206,17 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
               decoration: InputDecoration(labelText: l10n.repeatPassword, errorText: problem),
               onChanged: (_) => setState(() {}),
             ),
+            _ScrollingActions([
+              TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+                onPressed: _ok ? () => Navigator.pop(context, _password.text) : null,
+                child: Text(l10n.export),
+              ),
+            ]),
           ],
         ),
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-          onPressed: _ok ? () => Navigator.pop(context, _password.text) : null,
-          child: Text(l10n.export),
-        ),
-      ],
     );
   }
 }
@@ -267,37 +269,81 @@ class _OpenBackupDialogState extends State<_OpenBackupDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.importBackup),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Text(l10n.typeBackupPassword),
-          TextField(
-            controller: _password,
-            obscureText: true,
-            autofocus: true,
-            enabled: !_busy,
-            decoration: InputDecoration(labelText: l10n.password, errorText: _error),
-            onChanged: (_) => setState(() {}),
-            onSubmitted: (_) => _password.text.isEmpty || _busy ? null : _open(),
-          ),
-          if (_busy) const LinearProgressIndicator(),
-        ],
+    return _FollowsKeyboard(
+      AlertDialog(
+        // Boxes and buttons scroll together: see _ScrollingActions.
+        scrollable: true,
+        title: Text(l10n.importBackup),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Text(l10n.typeBackupPassword),
+            TextField(
+              controller: _password,
+              obscureText: true,
+              autofocus: true,
+              enabled: !_busy,
+              decoration: InputDecoration(labelText: l10n.password, errorText: _error),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => _password.text.isEmpty || _busy ? null : _open(),
+            ),
+            if (_busy) const LinearProgressIndicator(),
+            _ScrollingActions([
+              TextButton(
+                onPressed: _busy ? null : () => Navigator.pop(context),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+                onPressed: _password.text.isEmpty || _busy ? null : _open,
+                child: Text(l10n.open),
+              ),
+            ]),
+          ],
+        ),
       ),
-      actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-          onPressed: _password.text.isEmpty || _busy ? null : _open,
-          child: Text(l10n.open),
-        ),
-      ],
+    );
+  }
+}
+
+/// Makes room for the keyboard at once. A dialog does it with a short
+/// animation, and the box being typed in is scrolled into view before the
+/// dialog has finished shrinking, so it could end up cut off at the bottom.
+class _FollowsKeyboard extends StatelessWidget {
+  const _FollowsKeyboard(this.dialog);
+  final Widget dialog;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: MediaQuery.removeViewInsets(context: context, removeBottom: true, child: dialog),
+    );
+  }
+}
+
+/// A password dialog's buttons, placed under its boxes inside the part that
+/// scrolls. A dialog's own buttons stay pinned to its bottom, so when the
+/// keyboard leaves little room they ended up on top of the password boxes:
+/// here they scroll away under them instead, as the list does with the
+/// profile footer.
+class _ScrollingActions extends StatelessWidget {
+  const _ScrollingActions(this.children);
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: OverflowBar(
+        alignment: MainAxisAlignment.end,
+        overflowAlignment: OverflowBarAlignment.end,
+        spacing: 8,
+        overflowSpacing: 8,
+        children: children,
+      ),
     );
   }
 }
