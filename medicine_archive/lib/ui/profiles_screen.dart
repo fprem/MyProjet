@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../app.dart';
@@ -35,10 +36,7 @@ class ProfilesScreen extends StatelessWidget {
   final bool canUsePhoneColours;
 
   Future<void> _createProfile(BuildContext context) async {
-    final name = await showDialog<String>(
-      context: context,
-      builder: (_) => const _NewProfileDialog(),
-    );
+    final name = await showDialog<String>(context: context, builder: (_) => const _NewProfileDialog());
     if (name != null) await saved(repository.createProfile(name));
   }
 
@@ -55,120 +53,140 @@ class ProfilesScreen extends StatelessWidget {
     ),
   );
 
+  Future<void> _confirmExit(BuildContext context) async {
+    final l10n = context.l10n;
+    final exit = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.exitAppTitle),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.no)),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.ok),
+          ),
+        ],
+      ),
+    );
+    if (exit == true) await SystemNavigator.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return Scaffold(
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null,
-        onPressed: () => _createProfile(context),
-        icon: const Icon(Icons.person_add_alt_1_rounded),
-        label: Text(l10n.newProfile),
-      ),
-      body: ListenableBuilder(
-        listenable: repository,
-        builder: (context, _) {
-          final profiles = repository.profiles;
-          return CustomScrollView(
-            slivers: [
-              SliverAppBar.large(
-                title: Row(
-                  spacing: 12,
-                  children: [
-                    const LogoMark(size: 36),
-                    Flexible(child: Text(l10n.appTitle, overflow: TextOverflow.ellipsis)),
+    // The first screen: back here would close the app, so ask first.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmExit(context);
+      },
+      child: Scaffold(
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+        floatingActionButton: FloatingActionButton.extended(
+          heroTag: null,
+          onPressed: () => _createProfile(context),
+          icon: const Icon(Icons.person_add_alt_1_rounded),
+          label: Text(l10n.newProfile),
+        ),
+        body: ListenableBuilder(
+          listenable: repository,
+          builder: (context, _) {
+            final profiles = repository.profiles;
+            return CustomScrollView(
+              slivers: [
+                SliverAppBar.large(
+                  title: Row(
+                    spacing: 12,
+                    children: [
+                      const LogoMark(size: 36),
+                      Flexible(child: Text(l10n.appTitle, overflow: TextOverflow.ellipsis)),
+                    ],
+                  ),
+                  actions: [
+                    if (backupFiles != null || canUsePhoneColours)
+                      PopupMenuButton<void>(
+                        tooltip: l10n.moreOptions,
+                        itemBuilder: (_) => [
+                          if (backupFiles case final files?) ...[
+                            PopupMenuItem(
+                              onTap: () => exportBackup(context, repository, files, backupCodec),
+                              enabled: profiles.isNotEmpty,
+                              child: Text(l10n.exportBackup),
+                            ),
+                            PopupMenuItem(
+                              onTap: () => importBackup(context, repository, files, backupCodec),
+                              child: Text(l10n.importBackup),
+                            ),
+                          ],
+                          if (canUsePhoneColours)
+                            CheckedPopupMenuItem(
+                              checked: repository.phoneColours,
+                              onTap: () => saved(repository.setPhoneColours(!repository.phoneColours)),
+                              child: Text(l10n.usePhoneColours),
+                            ),
+                        ],
+                      ),
                   ],
                 ),
-                actions: [
-                  if (backupFiles != null || canUsePhoneColours)
-                    PopupMenuButton<void>(
-                      tooltip: l10n.moreOptions,
-                      itemBuilder: (_) => [
-                        if (backupFiles case final files?) ...[
-                          PopupMenuItem(
-                            onTap: () => exportBackup(context, repository, files, backupCodec),
-                            enabled: profiles.isNotEmpty,
-                            child: Text(l10n.exportBackup),
-                          ),
-                          PopupMenuItem(
-                            onTap: () => importBackup(context, repository, files, backupCodec),
-                            child: Text(l10n.importBackup),
-                          ),
-                        ],
-                        if (canUsePhoneColours)
-                          CheckedPopupMenuItem(
-                            checked: repository.phoneColours,
-                            onTap: () =>
-                                saved(repository.setPhoneColours(!repository.phoneColours)),
-                            child: Text(l10n.usePhoneColours),
-                          ),
-                      ],
+                if (profiles.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: EmptyState(
+                      title: l10n.noProfilesTitle,
+                      message: l10n.noProfilesMessage,
+                      action: switch (backupFiles) {
+                        final files? => OutlinedButton.icon(
+                          onPressed: () => importBackup(context, repository, files, backupCodec),
+                          icon: const Icon(Icons.settings_backup_restore_rounded),
+                          label: Text(l10n.importABackup),
+                        ),
+                        null => null,
+                      },
                     ),
-                ],
-              ),
-              if (profiles.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: EmptyState(
-                    title: l10n.noProfilesTitle,
-                    message: l10n.noProfilesMessage,
-                    action: switch (backupFiles) {
-                      final files? => OutlinedButton.icon(
-                        onPressed: () => importBackup(context, repository, files, backupCodec),
-                        icon: const Icon(Icons.settings_backup_restore_rounded),
-                        label: Text(l10n.importABackup),
+                  )
+                else ...[
+                  if (backupFiles case final files? when repository.needsBackupReminder(DateTime.now()))
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      sliver: SliverToBoxAdapter(
+                        child: _BackupReminder(
+                          lastBackupAt: repository.lastBackupAt,
+                          onExport: () => exportBackup(context, repository, files, backupCodec),
+                          onLater: () => saved(repository.snoozeBackupReminder(DateTime.now())),
+                        ),
                       ),
-                      null => null,
-                    },
-                  ),
-                )
-              else ...[
-                if (backupFiles case final files?
-                    when repository.needsBackupReminder(DateTime.now()))
+                    ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                     sliver: SliverToBoxAdapter(
-                      child: _BackupReminder(
-                        lastBackupAt: repository.lastBackupAt,
-                        onExport: () => exportBackup(context, repository, files, backupCodec),
-                        onLater: () => saved(repository.snoozeBackupReminder(DateTime.now())),
+                      child: Text(
+                        l10n.profilesHeading,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          letterSpacing: 0.4,
+                        ),
                       ),
                     ),
                   ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: Text(
-                      l10n.profilesHeading,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        letterSpacing: 0.4,
-                      ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
+                    sliver: SliverList.separated(
+                      itemCount: profiles.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, i) {
+                        final profile = profiles[i];
+                        final count = repository.medicinesOf(profile.id).length;
+                        return _ProfileCard(profile: profile, count: count, onTap: () => _open(context, profile));
+                      },
                     ),
                   ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
-                  sliver: SliverList.separated(
-                    itemCount: profiles.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, i) {
-                      final profile = profiles[i];
-                      final count = repository.medicinesOf(profile.id).length;
-                      return _ProfileCard(
-                        profile: profile,
-                        count: count,
-                        onTap: () => _open(context, profile),
-                      );
-                    },
-                  ),
-                ),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -194,10 +212,7 @@ class _ProfileCard extends StatelessWidget {
             width: 52,
             height: 52,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              borderRadius: BorderRadius.circular(16),
-            ),
+            decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(16)),
             child: Text(
               profile.name.characters.first.toUpperCase(),
               style: theme.textTheme.titleLarge?.copyWith(color: scheme.onPrimaryContainer),
@@ -260,11 +275,7 @@ class _NewProfileDialogState extends State<_NewProfileDialog> {
 /// Asks for a backup when there is none, or the last one is old and
 /// things changed since.
 class _BackupReminder extends StatelessWidget {
-  const _BackupReminder({
-    required this.lastBackupAt,
-    required this.onExport,
-    required this.onLater,
-  });
+  const _BackupReminder({required this.lastBackupAt, required this.onExport, required this.onLater});
 
   final DateTime? lastBackupAt;
   final VoidCallback onExport;
@@ -294,10 +305,7 @@ class _BackupReminder extends StatelessWidget {
               children: [
                 Icon(Icons.settings_backup_restore_rounded, color: scheme.onSecondaryContainer),
                 Expanded(
-                  child: Text(
-                    text,
-                    style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSecondaryContainer),
-                  ),
+                  child: Text(text, style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSecondaryContainer)),
                 ),
               ],
             ),

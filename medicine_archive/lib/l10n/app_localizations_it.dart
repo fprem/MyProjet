@@ -15,6 +15,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get cancel => 'Annulla';
 
   @override
+  String get exitAppTitle => 'Vuoi uscire dall\'app?';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get no => 'No';
+
+  @override
   String get delete => 'Elimina';
 
   @override
