@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medicine_archive/app.dart';
 import 'package:medicine_archive/data/archive_repository.dart';
@@ -126,5 +127,58 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpAnna(tester);
     expect(tester.getSize(find.byType(Scaffold).first).width, maxContentWidth);
+  });
+
+  group('going back from the profiles list', () {
+    late List<String> platformCalls;
+
+    Future<void> pumpProfiles(WidgetTester tester) async {
+      platformCalls = [];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        platformCalls.add(call.method);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await tester.pumpWidget(
+        MedicineArchiveApp(
+          repository: repo,
+          scanner: FakeScanner(const LabelResult.empty()),
+          takePhoto: () async => '/tmp/photo.jpg',
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('asks before closing the app, and No stays on the list', (tester) async {
+      await pumpProfiles(tester);
+
+      await back(tester);
+      expect(find.text('Exit the app?'), findsOneWidget);
+      await tester.tap(find.text('No'));
+      await tester.pumpAndSettle();
+      expect(find.text('Exit the app?'), findsNothing);
+      expect(find.text('Anna'), findsOneWidget);
+      expect(platformCalls, isNot(contains('SystemNavigator.pop')));
+    });
+
+    testWidgets('OK closes the app', (tester) async {
+      await pumpProfiles(tester);
+
+      await back(tester);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(platformCalls, contains('SystemNavigator.pop'));
+    });
+
+    testWidgets('back from a profile still goes to the list without asking', (tester) async {
+      await pumpProfiles(tester);
+      await tester.tap(find.text('Anna'));
+      await tester.pumpAndSettle();
+
+      await back(tester);
+      expect(find.text('Exit the app?'), findsNothing);
+      expect(find.text('Anna'), findsOneWidget);
+      expect(platformCalls, isNot(contains('SystemNavigator.pop')));
+    });
   });
 }
