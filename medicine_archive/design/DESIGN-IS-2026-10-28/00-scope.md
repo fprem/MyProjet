@@ -1,12 +1,13 @@
 # Scope
 
-- **Audited:** nothing yet. This is a new Android app (Flutter), so the audit
-  skips evidence and scoring and goes straight to a NEW verdict.
-- **Primary user:** one person (or a family carer) keeping track of the
-  medicines each family member has at home.
-- **Primary task:** photograph a medicine box and get its name and quantity
-  into the right person's list, with as few taps as possible.
-- **Constraints:** Android, Flutter, Material 3. All data stays on the phone
-  and is encrypted. Photos are deleted right after the text is read. Text is
-  read on-device (no network).
-- **References:** none given.
+There was no design yet when this was written (October 2026), so these notes
+start from a blank page.
+
+The app is for one person, often a parent or carer, who keeps track of the
+medicines each family member has at home. The main task is to photograph a
+box and get its name and quantity into the right person's list in as few
+taps as possible.
+
+It is Android only, built with Flutter and Material 3. Data stays on the
+phone and is encrypted, photos are deleted once the text is read, and text
+recognition runs on the device. No reference designs were given.

@@ -1,17 +1,18 @@
-# Verdict: NEW DESIGN
+# Design direction
 
-No design exists yet, so this is a new design.
+Since nothing existed yet, the app was designed from scratch. The choices,
+checked against Dieter Rams' principles (numbers in brackets):
 
-Highest-leverage moves:
-
-1. **#2 Useful:** the scan button is the one primary action on a profile
-   screen (a single extended FAB). Scan, check, save: three steps.
-2. **#4 Understandable:** after a scan, always show an editable form with what
-   was read. OCR is a guess, and the person confirms it. Never save silently.
-3. **#6 Honest:** say plainly that the photo is deleted and the data is
-   encrypted on the phone, once, where it matters (the confirm screen and the
-   empty state). No badges or claims beyond that.
-4. **#8 Thorough:** every list has an empty state, the scan has a loading and
-   a "couldn't read it" state that falls back to typing, deletes ask first.
-5. **#10 As little design as possible:** two list screens and one form. One
-   seed colour, Material 3 defaults, system type scale, light and dark.
+1. Scanning is the one main action on a profile, as a single extended FAB:
+   scan, check, save. (2, useful)
+2. After a scan the app always shows an editable form with what it read.
+   Text recognition is a guess, so nothing is saved without the user
+   confirming it. (4, understandable)
+3. The app says once, where it matters (the confirm screen and the empty
+   list), that the photo is deleted and the data is encrypted on the phone,
+   and makes no other claims. (6, honest)
+4. Every list has an empty state; scanning has a loading state and a
+   "couldn't read it" state that falls back to typing; deleting asks first.
+   (8, thorough)
+5. Two list screens and a form, one seed colour, Material 3 defaults, the
+   system type scale, light and dark. (10, as little design as possible)

@@ -1,7 +1,6 @@
 name: play-store-release
-# Builds the signed app bundle (.aab) to upload to Google Play, and the same
-# release as an APK to install directly. Run it from the
-# Actions tab (Run workflow) or by pushing a tag such as v1.0.0.
+# Signed .aab for Google Play plus the same release as an APK.
+# Runs on manual dispatch or on a v* tag.
 on:
   workflow_dispatch:
   push:
@@ -23,13 +22,12 @@ jobs:
           flutter-version: "3.35.7"
           channel: stable
       - run: flutter pub get
-      # Unlike the test build, the store build must have AIFA's list inside.
+      # Store builds must include the AIFA catalog.
       - name: Build AIFA's medicine list into the app
         run: dart run tool/build_aifa_catalog.dart
       - run: flutter analyze
       - run: flutter test
-      # Google Play only takes a bundle signed with the same upload key each
-      # time, so never fall back to the debug key here.
+      # Play needs the same upload key every time: no debug key fallback.
       - name: Get the release signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -40,16 +38,13 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "MEDICINE_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-      # One version code for every build, test or release: minutes since 1970.
-      # It only goes up, so a newer APK always installs over an older one,
-      # and each Play upload is higher than the last.
+      # Version code = minutes since epoch, so it always increases.
       - name: Pick the version code
         run: echo "BUILD_NUMBER=$(( $(date +%s) / 60 ))" >> "$GITHUB_ENV"
       - run: flutter build appbundle --release --build-number=$BUILD_NUMBER
         env:
           MEDICINE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      # Check what Play will check: the target SDK, and that the bundle still
-      # has no internet permission and is signed with the release key.
+      # Same checks Play does: target SDK, no INTERNET permission, signing key.
       - name: Check the bundle
         run: |
           AAB=build/app/outputs/bundle/release/app-release.aab
@@ -68,9 +63,7 @@ jobs:
           fi
           echo "$MANIFEST" | grep -o 'uses-permission[^>]*android:name="[^"]*"' || true
           keytool -printcert -jarfile "$AAB" | grep -E "Owner|SHA256"
-      # The same release, as an APK to install straight on a phone. One APK for
-      # all phones, signed with the same release key and with the same
-      # version code as the bundle.
+      # Universal APK, same key and version code as the bundle.
       - run: flutter build apk --release --build-number=$BUILD_NUMBER
         env:
           MEDICINE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
