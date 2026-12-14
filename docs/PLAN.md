@@ -23,13 +23,13 @@ draft pull request with green tests.
 
 Three sources, because none is reliable on its own:
 
-- **Git history**: `Co-Authored-By` trailers from Claude or Copilot, bot
+- Git history: `Co-Authored-By` trailers from Claude or Copilot, bot
   authors, branch names such as `claude/` or `copilot/`, very large commits
   made in a few seconds.
-- **File heuristics**: phrases typical of language models in READMEs and
+- File heuristics: phrases typical of language models in READMEs and
   comments, comments that restate the code, very uniform structure. Local and
   free.
-- **Claude as judge**: reads a sample of the most suspicious files and returns
+- Claude as judge: reads a sample of the most suspicious files and returns
   a verdict with its reasons. Without `ANTHROPIC_API_KEY` the analysis uses the
   first two sources only.
 
@@ -80,3 +80,18 @@ Three sources, because none is reliable on its own:
 - 2026-12-14 (phase 2): sanity checks. This repository scores 84 (all 76
   commits carry Claude markers); pallets/itsdangerous scores 0 (485 commits,
   none with markers).
+
+## Cleanup of AI writing style in the repository
+
+Fabrizio asked (2026-12-14) to remove the writing habits aidetect flagged,
+mainly in Medicine Archive, without breaking anything.
+
+- Scope: READMEs, design and review notes, CI workflow comments. App code
+  is unchanged; `flutter analyze`, `flutter test` and `pytest` must stay green.
+- Git history is not rewritten: the default branch and open PRs depend on it.
+  The commit markers stay, so the history part of the aidetect score does not
+  go down.
+- 2026-12-14: the audit and design-audit notes stay in the repo but are
+  rewritten as short plain notes (Fabrizio).
+- 2026-12-14: this work is stacked on PR #18, since `docs/PLAN.md` only exists
+  there.

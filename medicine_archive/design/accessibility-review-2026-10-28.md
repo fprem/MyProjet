@@ -1,33 +1,24 @@
-## Accessibility Audit: Medicine Archive v1
-**Standard:** WCAG 2.1 AA (Android) | **Date:** 2026-10-28
+# Accessibility review, version 1
 
-Checked from the code and with Flutter's guideline matchers in
-`test/ui/accessibility_test.dart` (tap targets ≥ 48dp, labelled tap targets,
-text contrast ≥ 4.5:1) on every screen in light and dark themes. Real
-TalkBack testing on a phone is still to do.
+Checked on 2026-10-28 against WCAG 2.1 AA, from the code and with Flutter's
+guideline matchers in `test/ui/accessibility_test.dart` (tap targets of at
+least 48 dp, labelled tap targets, text contrast of at least 4.5:1) on every
+screen in light and dark. TalkBack still has to be tried on a real phone.
 
-### Summary
-**Issues found:** 5 | **Critical:** 0 | **Major:** 2 | **Minor:** 3. All fixed.
+Five issues were found, two major and three minor, and all were fixed:
 
-| # | Issue | WCAG | Severity | Fix |
-|---|-------|------|----------|-----|
-| 1 | "Reading the label…" was not announced to screen readers | 4.1.3 Status messages | 🟡 Major | Wrapped in a live region |
-| 2 | Save was disabled with no hint why | 3.3.2 Labels or instructions | 🟡 Major | "Required" under Name and Quantity until filled |
-| 3 | Avatar letter read before the name ("A, Anna") | 1.3.1 Info and relationships | 🟢 Minor | Avatar excluded from semantics |
-| 4 | Menu button announced as "Show menu" | 2.4.6 Headings and labels | 🟢 Minor | Tooltip "More options" |
-| 5 | Empty-state icons announced as unlabeled images | 1.1.1 Non-text content | 🟢 Minor | Marked decorative |
+| Issue | WCAG | Severity | Fix |
+|-------|------|----------|-----|
+| "Reading the label…" was not announced to screen readers | 4.1.3 | Major | Live region |
+| Save was disabled with no hint why | 3.3.2 | Major | "Required" under Name and Quantity until filled |
+| Avatar letter read before the name ("A, Anna") | 1.3.1 | Minor | Avatar left out of semantics |
+| Menu button announced as "Show menu" | 2.4.6 | Minor | Tooltip "More options" |
+| Empty-state icons read as unlabelled images | 1.1.1 | Minor | Marked decorative |
 
-### Color contrast
-Material 3 scheme from seed `#00696B`: all text on all screens passes
-`textContrastGuideline` (≥ 4.5:1) in light and dark.
+The Material 3 scheme from seed `#00696B` passes the contrast check on all
+screens in both themes, all controls pass the tap target check, and lists
+and the form lay out without overflow at 200% text size.
 
-### Touch targets
-All controls pass `androidTapTargetGuideline` (≥ 48×48dp).
-
-### Text size
-Lists and the form lay out without overflow at 200% text size.
-
-### Also found
-Writing these tests exposed a crash: two floating buttons shared a hero tag
-while the reading state switched back, so opening the form after a slow
-scan threw. Fixed by turning off the FAB hero animation.
+Writing these tests also turned up a crash: two floating buttons shared a
+hero tag when the reading state switched back, so opening the form after a
+slow scan threw. Turning off the FAB hero animation fixed it.
