@@ -6,7 +6,9 @@ import argparse
 import sys
 from collections import Counter
 
-from aidetect.analysis import analyse
+from aidetect.analysis import analyse, most_suspicious, read
+from aidetect.judge import JudgeError, judge_files, merge_verdict
+from aidetect.scoring import score_project
 from aidetect.source import TargetError, open_target
 
 
@@ -17,23 +19,39 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("target", help="a local folder or a GitHub URL")
     parser.add_argument("--top", type=int, default=10, help="how many files to list (default 10)")
+    parser.add_argument("--sample", type=int, default=8,
+                        help="how many of the most suspicious files Claude reviews (default 8)")
+    parser.add_argument("--no-claude", action="store_true",
+                        help="use the local signals only, without calling Claude")
     args = parser.parse_args(argv)
 
+    claude_note = "Claude review off (--no-claude)"
     try:
         with open_target(args.target) as root:
-            files, project = analyse(root)
+            analysis = analyse(root)
+            scores = analysis.scores
+            if not args.no_claude:
+                sample = most_suspicious(scores, args.sample)
+                try:
+                    verdict = judge_files([(f.path, read(root, f.path)) for f in sample])
+                    scores = merge_verdict(scores, verdict)
+                    claude_note = f"Claude: {verdict.summary} ({len(sample)} files reviewed)"
+                except JudgeError as error:
+                    claude_note = f"Claude review skipped: {error}"
     except TargetError as error:
         print(f"aidetect: {error}", file=sys.stderr)
         return 2
 
-    kinds = Counter(f.kind for f in files)
-    print(f"{len(files)} files to analyse")
+    project = score_project(scores, analysis.history)
+    kinds = Counter(f.kind for f in analysis.files)
+    print(f"{len(analysis.files)} files to analyse")
     for kind in ("code", "text", "image"):
         print(f"  {kind}: {kinds[kind]}")
     print()
     print(f"AI score: {project.score}/100 (an estimate, not proof)")
     for reason in project.reasons:
         print(f"  {reason}")
+    print(f"  {claude_note}")
     suspicious = [f for f in project.files if f.score > 0][: args.top]
     if suspicious:
         print()
