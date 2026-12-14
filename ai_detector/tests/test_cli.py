@@ -67,3 +67,23 @@ def test_claude_failure_falls_back_to_local_signals(mixed_history, capsys, monke
     assert code == 0
     assert "Claude review skipped: Claude review failed: no API key" in out
     assert "AI score:" in out
+
+
+def test_json_format(mixed_history, capsys):
+    import json
+
+    code = main([str(mixed_history), "--no-claude", "--format", "json"])
+
+    data = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert 0 <= data["score"] <= 100
+
+
+def test_output_file(mixed_history, tmp_path, capsys):
+    out_file = tmp_path / "report.md"
+
+    code = main([str(mixed_history), "--no-claude", "--format", "markdown", "--output", str(out_file)])
+
+    assert code == 0
+    assert out_file.read_text().startswith("# AI detection report:")
+    assert str(out_file) in capsys.readouterr().out

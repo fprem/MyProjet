@@ -43,6 +43,19 @@ Anthropic API.
 
 Images are listed but not scored yet.
 
+## Reports
+
+```bash
+aidetect <target> --format markdown --output report.md   # title, score, reasons, table of files
+aidetect <target> --format json                          # every scored file, for other tools
+```
+
+## Claude Code skill
+
+`.claude/skills/aidetect/SKILL.md` (at the repository root) lets Claude Code
+run aidetect when you ask whether a project was written by AI, and summarise
+the report.
+
 ## Tests
 
 ```bash

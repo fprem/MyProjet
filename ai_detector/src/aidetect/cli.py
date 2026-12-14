@@ -8,6 +8,7 @@ from collections import Counter
 
 from aidetect.analysis import analyse, most_suspicious, read
 from aidetect.judge import JudgeError, judge_files, merge_verdict
+from aidetect.report import KINDS, RENDERERS, Report
 from aidetect.scoring import score_project
 from aidetect.source import TargetError, open_target
 
@@ -23,6 +24,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="how many of the most suspicious files Claude reviews (default 8)")
     parser.add_argument("--no-claude", action="store_true",
                         help="use the local signals only, without calling Claude")
+    parser.add_argument("--format", choices=sorted(RENDERERS), default="text",
+                        help="report format (default text)")
+    parser.add_argument("--output", help="write the report to this file instead of the terminal")
     args = parser.parse_args(argv)
 
     claude_note = "Claude review off (--no-claude)"
@@ -42,24 +46,21 @@ def main(argv: list[str] | None = None) -> int:
         print(f"aidetect: {error}", file=sys.stderr)
         return 2
 
-    project = score_project(scores, analysis.history)
     kinds = Counter(f.kind for f in analysis.files)
-    print(f"{len(analysis.files)} files to analyse")
-    for kind in ("code", "text", "image"):
-        print(f"  {kind}: {kinds[kind]}")
-    print()
-    print(f"AI score: {project.score}/100 (an estimate, not proof)")
-    for reason in project.reasons:
-        print(f"  {reason}")
-    print(f"  {claude_note}")
-    suspicious = [f for f in project.files if f.score > 0][: args.top]
-    if suspicious:
-        print()
-        print("Most suspicious files:")
-        for f in suspicious:
-            print(f"  {f.score:3d}  {f.path}")
-            for reason in f.reasons:
-                print(f"         - {reason}")
+    report = Report(
+        target=args.target,
+        files_by_kind={k: kinds[k] for k in KINDS},
+        project=score_project(scores, analysis.history),
+        claude_note=claude_note,
+        top=args.top,
+    )
+    rendered = RENDERERS[args.format](report)
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as out:
+            out.write(rendered)
+        print(f"Report written to {args.output} (AI score {report.project.score}/100)")
+    else:
+        print(rendered, end="")
     return 0
 
 

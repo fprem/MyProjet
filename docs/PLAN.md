@@ -16,7 +16,7 @@ draft pull request with green tests.
 | 1 | Project base: `aidetect <url or folder>` clones the repo, finds the files to analyse | In review (PR #18) |
 | 2 | Local signals: git history and text/code heuristics, each with a score and a reason, combined per file and per project | In review (PR #18) |
 | 3 | Claude as judge on a sample of the most suspicious files, merged with the local signals, with a fallback when the call fails | In review (PR #18) |
-| 4 | Report (Markdown and JSON) and a Claude Code skill that runs the command and summarises it | To do |
+| 4 | Report (Markdown and JSON) and a Claude Code skill that runs the command and summarises it | In review (PR #18) |
 | 5 | Images (optional) | Not planned yet |
 
 ## How the score is estimated
@@ -71,6 +71,12 @@ Three sources, because none is reliable on its own:
   On by default; `--no-claude` turns it off, and any failure (no key, network,
   refusal) prints why and keeps the local scores. Same SDK pattern as
   `recap.ai_extractor`. `anthropic` and `pydantic` are now dependencies.
+- 2026-12-14 (phase 4): `--format text|markdown|json` and `--output FILE`.
+  Markdown and text list the most suspicious files (`--top`, files above 0);
+  JSON keeps every scored file for other tools. The Claude Code skill lives in
+  `.claude/skills/aidetect/SKILL.md`: it installs the command if needed, writes
+  a Markdown report and summarises it, and adds `--no-claude` when nothing
+  should leave the machine.
 - 2026-12-14 (phase 2): sanity checks. This repository scores 84 (all 76
   commits carry Claude markers); pallets/itsdangerous scores 0 (485 commits,
   none with markers).
