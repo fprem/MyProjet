@@ -18,3 +18,14 @@ def test_bad_target_exits_with_2_and_says_why(tmp_path, capsys):
     err = capsys.readouterr().err
     assert code == 2
     assert "not a folder or a GitHub URL" in err
+
+
+def test_prints_a_project_score_and_the_most_suspicious_files(mixed_history, capsys):
+    code = main([str(mixed_history)])
+
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "AI score:" in out
+    assert "/100" in out
+    assert "claude.py" in out
+    assert "2 of 3 commits" in out

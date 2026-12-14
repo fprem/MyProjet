@@ -36,3 +36,34 @@ def sample_project(tmp_path: Path) -> Path:
     git(repo, "add", ".")
     git(repo, "commit", "-q", "-m", "First commit")
     return repo
+
+
+def commit(repo: Path, files: dict[str, str], message: str,
+           author: str = "Ada <ada@example.com>") -> None:
+    for name, content in files.items():
+        path = repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "--author", author, "-m", message)
+
+
+@pytest.fixture
+def mixed_history(tmp_path: Path) -> Path:
+    """Two files written by a person, one by Claude Code, one by a Copilot bot."""
+    repo = tmp_path / "mixed"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    commit(repo, {"human.py": "x = 1\n", "shared.py": "a = 1\n"}, "Start")
+    commit(
+        repo,
+        {"claude.py": "y = 2\n", "shared.py": "a = 2\n"},
+        "Add claude module\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    )
+    commit(
+        repo,
+        {"bot.py": "z = 3\n"},
+        "Add bot module",
+        author="Copilot <198982749+Copilot@users.noreply.github.com>",
+    )
+    return repo
