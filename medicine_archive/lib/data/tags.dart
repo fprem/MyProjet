@@ -2,7 +2,7 @@ import 'models.dart';
 
 /// Tags group a profile's medicines. Three are fixed, for the time of day
 /// (Morning, Noon, Evening); the others are typed by the person and shown
-/// exactly as typed.
+/// exactly as typed. Their text is in `l10n.dart` (`tag`, `group`).
 abstract final class MedicineTags {
   // Fixed tags are stored with a leading colon, so a custom tag the person
   // types as "Morning" stays their own and never becomes the fixed one.
@@ -14,17 +14,6 @@ abstract final class MedicineTags {
   static const fixed = [morning, noon, evening];
 
   static bool isFixed(String tag) => fixed.contains(tag);
-
-  /// What the person sees for [tag].
-  static String label(String tag) => switch (tag) {
-    morning => 'Morning',
-    noon => 'Noon',
-    evening => 'Evening',
-    _ => tag,
-  };
-
-  /// What the person sees for a group: [tag], or "No tag" for null.
-  static String groupLabel(String? tag) => tag == null ? 'No tag' : label(tag);
 
   /// Trimmed, without empty or repeated tags (custom ones ignore case), the
   /// fixed ones first in the order of the day, then the custom ones as given.

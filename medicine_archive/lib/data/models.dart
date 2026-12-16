@@ -76,26 +76,12 @@ class Medicine {
     return unit.isEmpty ? '$quantity' : '$quantity $unit';
   }
 
-  /// The same medicine under another id (for imports).
-  Medicine withId(String newId) => Medicine(
-    id: newId,
-    profileId: profileId,
-    name: name,
-    quantity: quantity,
-    unit: unit,
-    strength: strength,
-    hasPhoto: hasPhoto,
-    archived: archived,
-    tags: tags,
-    perDose: perDose,
-    openedOn: openedOn,
-    spareBoxes: spareBoxes,
-  );
-
   static const _keep = Object();
 
-  /// Pass `quantity: null` or `openedOn: null` to clear them.
+  /// Pass `quantity: null` or `openedOn: null` to clear them. A new [id]
+  /// is for imports.
   Medicine copyWith({
+    String? id,
     String? name,
     Object? quantity = _keep,
     String? unit,
@@ -107,7 +93,7 @@ class Medicine {
     Object? openedOn = _keep,
     int? spareBoxes,
   }) => Medicine(
-    id: id,
+    id: id ?? this.id,
     profileId: profileId,
     name: name ?? this.name,
     quantity: identical(quantity, _keep) ? this.quantity : quantity as int?,

@@ -337,7 +337,7 @@ class ArchiveRepository extends ChangeNotifier {
           _ => null,
         };
         if (photo != null) photos[id] = photo;
-        medicines.add(m.withId(id).copyWith(hasPhoto: photo != null));
+        medicines.add(m.copyWith(id: id, hasPhoto: photo != null));
       }
     } catch (_) {
       throw const BackupException.notBackup();
@@ -384,17 +384,11 @@ class ArchiveRepository extends ChangeNotifier {
     if (m.quantity case final q? when q < 0) {
       throw ArgumentError.value(m.quantity, 'quantity', 'Must not be negative');
     }
-    return Medicine(
-      id: m.id,
-      profileId: m.profileId,
+    return m.copyWith(
       name: _requireName(m.name),
-      quantity: m.quantity,
       unit: m.unit.trim(),
       strength: m.strength.trim(),
-      hasPhoto: m.hasPhoto,
-      archived: m.archived,
       tags: MedicineTags.normalize(m.tags),
-      perDose: m.perDose,
       openedOn: switch (m.openedOn) {
         final d? => DateTime(d.year, d.month, d.day),
         null => null,
