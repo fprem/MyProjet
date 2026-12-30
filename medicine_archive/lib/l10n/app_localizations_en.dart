@@ -694,4 +694,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cameraUnavailable =>
       'The camera can\'t be used. Allow camera access for Medicine Archive in the phone\'s Settings, then try again.';
+
+  @override
+  String get supplyNotificationChannel => 'Running low';
+
+  @override
+  String get supplyNotificationChannelDescription =>
+      'One notification when a medicine is about to run out or should be finished.';
+
+  @override
+  String supplyNotificationFor(String profile) {
+    return 'For $profile';
+  }
+
+  @override
+  String supplyNotificationMany(int count) {
+    return '$count medicines are running low';
+  }
+
+  @override
+  String supplyNotificationLine(String text, String profile) {
+    return '$text ($profile)';
+  }
 }

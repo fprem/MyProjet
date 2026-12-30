@@ -71,6 +71,10 @@ class ArchiveRepository extends ChangeNotifier {
   /// No tag is stored as '' (a real tag is never empty).
   final Map<String, Set<String>> _folded = {};
 
+  /// Per medicine, when its last "running low" notification was shown (or
+  /// is due, if that is still ahead). Kept on this phone, not in backups.
+  final Map<String, DateTime> _supplyAlerts = {};
+
   static Future<ArchiveRepository> open(ArchiveStore store, {PhotoStore? photos}) async {
     final repo = ArchiveRepository._(store, photos ?? MemoryPhotoStore());
     final json = await store.read();
@@ -92,6 +96,10 @@ class ArchiveRepository extends ChangeNotifier {
       for (final MapEntry(:key, :value)
           in (json['folded'] as Map<String, dynamic>? ?? const {}).entries) {
         repo._folded[key] = {for (final t in value as List) t as String};
+      }
+      for (final MapEntry(:key, :value)
+          in (json['supplyAlerts'] as Map<String, dynamic>? ?? const {}).entries) {
+        if (DateTime.tryParse(value as String? ?? '') case final at?) repo._supplyAlerts[key] = at;
       }
     }
     return repo;
@@ -144,6 +152,19 @@ class ArchiveRepository extends ChangeNotifier {
     folded ? set.add(tag ?? '') : set.remove(tag ?? '');
     if (set.isEmpty) _folded.remove(profileId);
   }, data: false);
+
+  /// Per medicine id, when its last running low notification was shown or
+  /// is due (see `SupplyAlerts`).
+  Map<String, DateTime> get supplyAlerts => Map.unmodifiable(_supplyAlerts);
+
+  Future<void> setSupplyAlerts(Map<String, DateTime> alerts) => _commit(() {
+    _supplyAlerts
+      ..clear()
+      ..addAll(alerts);
+  }, data: false);
+
+  /// Every medicine of every profile, archived ones too.
+  List<Medicine> get allMedicines => List.unmodifiable(_medicines);
 
   /// All profiles, sorted by name.
   List<Profile> get profiles => List.unmodifiable(
@@ -457,6 +478,7 @@ class ArchiveRepository extends ChangeNotifier {
     final folded = {
       for (final MapEntry(:key, :value) in _folded.entries) key: {...value},
     };
+    final supplyAlerts = {..._supplyAlerts};
     final (onboarded, phoneColours, lastBackupAt, changed, snoozed) = (
       _onboarded,
       _phoneColours,
@@ -478,6 +500,9 @@ class ArchiveRepository extends ChangeNotifier {
       _folded
         ..clear()
         ..addAll(folded);
+      _supplyAlerts
+        ..clear()
+        ..addAll(supplyAlerts);
       _onboarded = onboarded;
       _phoneColours = phoneColours;
       _lastBackupAt = lastBackupAt;
@@ -497,6 +522,9 @@ class ArchiveRepository extends ChangeNotifier {
     'onboarded': _onboarded,
     'phoneColours': _phoneColours,
     'folded': {for (final MapEntry(:key, :value) in _folded.entries) key: value.toList()},
+    'supplyAlerts': {
+      for (final MapEntry(:key, :value) in _supplyAlerts.entries) key: value.toIso8601String(),
+    },
     if (_lastBackupAt case final d?) 'lastBackupAt': d.toIso8601String(),
     'changedSinceBackup': _changedSinceBackup,
     if (_backupSnoozedUntil case final d?) 'backupSnoozedUntil': d.toIso8601String(),

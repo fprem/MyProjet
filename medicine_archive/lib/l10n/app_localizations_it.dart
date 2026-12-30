@@ -700,4 +700,26 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get cameraUnavailable =>
       'Non è possibile usare la fotocamera. Consenti l\'accesso alla fotocamera per Medicine Archive nelle Impostazioni del telefono, poi riprova.';
+
+  @override
+  String get supplyNotificationChannel => 'Scorte in esaurimento';
+
+  @override
+  String get supplyNotificationChannelDescription =>
+      'Una notifica quando una medicina sta per finire o dovrebbe essere finita.';
+
+  @override
+  String supplyNotificationFor(String profile) {
+    return 'Per $profile';
+  }
+
+  @override
+  String supplyNotificationMany(int count) {
+    return '$count medicine stanno per finire';
+  }
+
+  @override
+  String supplyNotificationLine(String text, String profile) {
+    return '$text ($profile)';
+  }
 }

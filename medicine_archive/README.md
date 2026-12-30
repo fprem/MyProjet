@@ -16,6 +16,13 @@ app read, and save it under that person's profile.
   day the box was opened and warns in the last week and when it should be
   empty. It assumes every dose is taken. Medicines taken when needed and
   liquids are not counted.
+- Running low notification: one phone notification per box, at 9 in the
+  morning a week before it should run out (or at once if that is already
+  past), read or not. Medicines due the same day share one notification.
+  It is scheduled on the phone, so it arrives even if the app isn't opened,
+  and it is sent again only for new supply (a new box or more spare boxes).
+  It is marked private, so a lock screen set to hide sensitive content
+  hides the medicine names.
 - Tags: Morning, Noon, Evening and your own. The list is grouped by tag, and
   you can drag a medicine to another group (TalkBack has a Move to action
   for the same thing).
@@ -68,5 +75,6 @@ label parser and scanner, `test/ui/` the screens with a fake camera.
 
 - `lib/data/`: models, `ArchiveRepository`, `EncryptedFileStore`, key storage
 - `lib/scan/`: `LabelParser`, `PhotoScanner`, ML Kit reader
+- `lib/notify/`: `SupplyNotifier` (running low notifications) and the Android side
 - `lib/ui/`: screens; `brand.dart` has colours, fonts and the logo
 - `design/`: design notes, accessibility review, logo and screenshots
