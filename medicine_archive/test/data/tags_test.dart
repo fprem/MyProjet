@@ -5,6 +5,8 @@ import 'package:medicine_archive/data/archive_repository.dart';
 import 'package:medicine_archive/data/encrypted_file_store.dart';
 import 'package:medicine_archive/data/key_provider.dart';
 import 'package:medicine_archive/data/tags.dart';
+import 'package:medicine_archive/l10n/app_localizations_en.dart';
+import 'package:medicine_archive/l10n/l10n.dart';
 
 void main() {
   late Directory dir;
@@ -23,12 +25,12 @@ void main() {
   group('Tags', () {
     test('the three fixed tags come in the order of the day', () {
       expect(MedicineTags.fixed, [MedicineTags.morning, MedicineTags.noon, MedicineTags.evening]);
-      expect(MedicineTags.fixed.map(MedicineTags.label), ['Morning', 'Noon', 'Evening']);
+      expect(MedicineTags.fixed.map(AppLocalizationsEn().tag), ['Morning', 'Noon', 'Evening']);
     });
 
     test('a custom tag is shown exactly as typed', () {
       expect(MedicineTags.isFixed('When needed'), isFalse);
-      expect(MedicineTags.label('When needed'), 'When needed');
+      expect(AppLocalizationsEn().tag('When needed'), 'When needed');
     });
 
     test('a custom tag typed as "Morning" is not the fixed one', () {
