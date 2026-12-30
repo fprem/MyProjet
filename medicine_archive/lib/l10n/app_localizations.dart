@@ -1219,6 +1219,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The camera can\'t be used. Allow camera access for Medicine Archive in the phone\'s Settings, then try again.'**
   String get cameraUnavailable;
+
+  /// No description provided for @supplyNotificationChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low'**
+  String get supplyNotificationChannel;
+
+  /// No description provided for @supplyNotificationChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'One notification when a medicine is about to run out or should be finished.'**
+  String get supplyNotificationChannelDescription;
+
+  /// No description provided for @supplyNotificationFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For {profile}'**
+  String supplyNotificationFor(String profile);
+
+  /// No description provided for @supplyNotificationMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} medicines are running low'**
+  String supplyNotificationMany(int count);
+
+  /// No description provided for @supplyNotificationLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{text} ({profile})'**
+  String supplyNotificationLine(String text, String profile);
 }
 
 class _AppLocalizationsDelegate

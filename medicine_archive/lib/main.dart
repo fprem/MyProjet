@@ -12,6 +12,8 @@ import 'data/archive_repository.dart';
 import 'data/encrypted_file_store.dart';
 import 'data/key_provider.dart';
 import 'data/photo_store.dart';
+import 'notify/local_notifications.dart';
+import 'notify/supply_notifier.dart';
 import 'scan/aifa_asset_catalog.dart';
 import 'scan/photo_barcode_reader.dart';
 import 'scan/mlkit_label_reader.dart';
@@ -86,6 +88,17 @@ Future<void> _start({bool startedAgain = false}) async {
       },
     ),
   );
+  await _startSupplyNotifications(repository);
+}
+
+/// Running low notifications. Without them the app works as before.
+Future<void> _startSupplyNotifications(ArchiveRepository repository) async {
+  try {
+    final notifications = await LocalNotifications.start();
+    SupplyNotifier(repository: repository, notifications: notifications).start();
+  } catch (_) {
+    // The list still shows what is running low.
+  }
 }
 
 /// The wallpaper's colours on Android 12 and later; null on older phones.

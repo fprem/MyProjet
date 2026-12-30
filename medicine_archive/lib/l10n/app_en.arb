@@ -393,5 +393,13 @@
   "importFailed": "The backup couldn't be imported. Nothing on this phone was changed.",
   "perDoseEachTime": "{amount} each time",
   "@perDoseEachTime": {"placeholders": {"amount": {"type": "String"}}},
-  "cameraUnavailable": "The camera can't be used. Allow camera access for Medicine Archive in the phone's Settings, then try again."
+  "cameraUnavailable": "The camera can't be used. Allow camera access for Medicine Archive in the phone's Settings, then try again.",
+  "supplyNotificationChannel": "Running low",
+  "supplyNotificationChannelDescription": "One notification when a medicine is about to run out or should be finished.",
+  "supplyNotificationFor": "For {profile}",
+  "@supplyNotificationFor": {"placeholders": {"profile": {"type": "String"}}},
+  "supplyNotificationMany": "{count} medicines are running low",
+  "@supplyNotificationMany": {"placeholders": {"count": {"type": "int"}}},
+  "supplyNotificationLine": "{text} ({profile})",
+  "@supplyNotificationLine": {"placeholders": {"text": {"type": "String"}, "profile": {"type": "String"}}}
 }

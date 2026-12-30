@@ -186,5 +186,10 @@
   "exportFailed": "Non è stato possibile salvare il backup. Non è stato esportato nulla.",
   "importFailed": "Non è stato possibile importare il backup. Sul telefono non è cambiato nulla.",
   "perDoseEachTime": "{amount} per volta",
-  "cameraUnavailable": "Non è possibile usare la fotocamera. Consenti l'accesso alla fotocamera per Medicine Archive nelle Impostazioni del telefono, poi riprova."
+  "cameraUnavailable": "Non è possibile usare la fotocamera. Consenti l'accesso alla fotocamera per Medicine Archive nelle Impostazioni del telefono, poi riprova.",
+  "supplyNotificationChannel": "Scorte in esaurimento",
+  "supplyNotificationChannelDescription": "Una notifica quando una medicina sta per finire o dovrebbe essere finita.",
+  "supplyNotificationFor": "Per {profile}",
+  "supplyNotificationMany": "{count} medicine stanno per finire",
+  "supplyNotificationLine": "{text} ({profile})"
 }
